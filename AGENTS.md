@@ -11,11 +11,11 @@ SysGov-aligned requirements.
 
 ### 1. Exit-code contract
 - All error paths use sysexits.h codes (64–78) exposed via SYSEXITS.
-- Predicate helpers use only PRED_RCS (0/1/2).
+- Predicate helpers use only PRED_RCS (0/1/3).
 - No bare exit 1 or undocumented numeric codes.
 - EX_OSERR, EX_IOERR, EX_NOPERM and EX_SOFTWARE are used in predicates for auditability of failure modes.
 - EX_USAGE and EX_CONFIG are used in predicates for API contract violations for auditability of regressed user code.
-- PRED_RCS[EXT_FAILURE] is used only when no EX_* failure mode can be reliably established.
+- PRED_RCS[EXT_FAILURE] (3) is used only when no EX_* failure mode can be reliably established.
 
 ### 2. Termination policy
 - Only die() or an explicit exit after a DIE_ON_* test may terminate.
@@ -101,6 +101,49 @@ Process and staging controls that separate assessment from maintenance. These ru
 - The modifying agent must not remove the `.tmp` backup until the administrator has confirmed that the applied changes are accepted.
 - Any bulk rewrite of `REVIEWS.md` or `CHANGELOG.md` is a procedural exception and must be noted as such.
 
+### Review parameters (AU-6)
+- Code audits are performed at each commit and are scoped to the updated code.
+- Findings are reported to the project administrator.
+- In addition to the `REVIEWS.md` annotation, the assessing agent must generate a human-readable report.
+- “Unusual” activity (the AU-6 organization-defined parameter) includes, at minimum:
+  - A commit that modifies live sources under `src/` without a corresponding assessment-stage report and administrator approval.
+  - An agent that removes or rewrites history in `REVIEWS.md` or `CHANGELOG.md`.
+  - A change to `AGENTS.md` or `AGENT_POLICY.md` that is not itself recorded as a policy delta and reviewed.
+  - Presence of a `.tmp` lock that is removed before administrator confirmation.
+  - Introduction of a new external command, `eval`, or unquoted expansion on external data without an accompanying checklist citation.
+  - A review annotation that claims “no defects” while a required report is missing.
+
+### Policy-document re-validation
+- `AGENTS.md` and `AGENT_POLICY.md` are re-validated at least annually, or whenever either document is changed.
+- Any update to `AGENT_POLICY.md` (including control-matrix or “under review” changes) must be reviewed by both an agent and the project administrator against the regimens and control IDs touched by the revision before the update is accepted.
+
+### AGENT_POLICY.md section rules
+Agents must follow these rules when modifying `AGENT_POLICY.md`:
+
+- **Current agent policy schema** remains at the top and is the live control matrix. Update the matrix in place when a policy item becomes normative.
+- **Current policy deltas** (or “Working revision deltas”) holds in-progress changes for the next version bump. Format each item as:
+  ```
+  - [add|modify|remove] <delta text>
+  ```
+  Keep the list empty (`- <empty>`) when no working deltas exist.
+- **Changelog** is append-only and follows Keep a Changelog. On a version bump:
+  - Move the contents of the working-deltas list into the appropriate Added / Changed / Removed subsections of the new version heading.
+  - Reset the working-deltas list to `- <empty>`.
+- **Under review** is a top-level section independent of any version. Add candidate items there; promote them to the control matrix (and a working delta) only when they become normative.
+- Do not rewrite earlier changelog entries.
+
+### Report requirements
+- Reports are written as Markdown and filed under a project `reviews/` directory.
+- Filename format: `<code|policy>_<%Y-%m-%dT%H%M%S>_<agent-id>.md` (timestamp in UTC).
+- Required sections:
+  - **Preamble** — agent ID, date, review start and finish timestamps, project version, and a brief statement of the nature of the audit (new commit, user-requested, policy update audit, etc.).
+  - **Executive review summary** — concise brief of the audit results and recommended actions.
+  - **Findings** — exhaustive breakdown. Code and policy audits follow divergent specifications:
+    - Code audits: Each finding names the function or code section, states the result, lists the compliance controls applied (AGENTS.md checklist items and AGENT_POLICY.md policy-matrix IDs), and (on failure) includes the participating code segment with source-file line numbers plus a brief explanation of the regulatory violation. When several findings share the same code segment, extract the segment to a figure and reference it.
+    - Policy audits: Each finding names the section and checklist item under review, states the result, lists the AGENT_POLICY.md policy matrix item applied, and (on failure) shows the checklist item that failed with a brief explanation of the regulatory violation. When a checklist item violates several controls, extract the checklist item to a figure and reference it.
+  - **Recommended remediations** — companion to Findings; recommended actions for each failed item on a per-item basis.
+- Report generation occurs during the assessment stage and does not modify live sources under `src/`.
+
 ### Procedure summary
 1. **Assessment**  
    Examine sources, append findings to `REVIEWS.md`, and (optionally) stage proposed patches under `.tmp/`. Do not edit live sources.
@@ -153,8 +196,12 @@ When recording findings, append them to REVIEWS.md (the canonical compliance-rev
 
 ### Bullet format
 ```
-- (%H:%M:%S.%z, <agent-id>) <function_id>: <finding or “no defects”>
+- (%H:%M:%S.%z, <agent-id>) <function_id>: <finding or disposition>
 ```
+Each annotation must end with an explicit disposition:
+- **satisfied** — the checklist item holds for the examined code;
+- **defect** — the item fails; the annotation must include a brief mitigation or remediation note;
+- **residual risk** — the item cannot be fully satisfied (for example, examine-only assessment or known BusyBox limitation); the residual risk must be stated.
 
 ### Example
 ```
