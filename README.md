@@ -1,0 +1,193 @@
+# README.md
+
+Core library code for automated orchestration and runner scripts.
+
+Library providing scaffolding and helper functions for automated
+orchestration and runner scripts. Includes logging, termination,
+path validation, dependency checking, and related primitives
+that may be used by non-interactive runners.
+
+**Author:** Joshua Boley (jm.boley.se@gmail.com)  
+**Code reviews:** Performed against RHEL SysGov guidelines (see `AGENTS.md`).
+**Version:** 0.1.2 (alpha)
+
+While the major version remains 0, breaking changes may occur in any minor or patch release.  
+`LIB_CORE_VERSION` holds the version string of the loaded library.
+
+## Purpose
+
+Supply a minimal, auditable foundation that lets a runner or orchestrator:
+
+- Emit structured, fallback-protected log messages
+- Terminate with documented sysexits.h codes
+- Validate and canonicalize paths supplied by automation
+- Verify required external commands
+- Operate safely under `set -u` / `pipefail`
+
+## Intended consumers
+
+Non-interactive runners invoked from git hooks, CI jobs, or other automation.  
+Interactive use is unsupported.
+
+## Requirements and dependencies
+
+### Shell environment
+
+The library requires Bash 4.4 or later for namerefs, associative arrays, and
+other contemporary usage support. Library functions assume execution in a
+non-interactive TTY session; PTY use is unsupported and untested. PTY use is
+strictly at the callers’ own risk.
+
+The library offers best-effort support for BusyBox/musl userland environments.
+BSD is untested and unsupported (see
+[Portability and limitations](#portability-and-limitations) below).
+
+### External coreutils and extras
+
+The library functions assume the following are available to the process user’s TTY session:
+
+- GNU coreutils
+- `realpath` (or a compatible implementation; see `NONGLIBC_COREUTILS` / `UNSAFE_COREUTILS`)
+
+## Usage
+
+### Conventions
+
+Exit and return codes
+- All fatal, configuration, I/O, usage, and permission conditions use
+  the sysexits.h range (64–78).  The symbolic names are provided by
+  the readonly associative array SYSEXITS.
+
+### Predicate results
+
+Helpers that answer a yes/no question use a distinct contract:
+- 0 passed / true
+- 1 failed / false
+- 2 indeterminate (external state prevented evaluation; not a
+    policy violation)
+
+These values are exposed as the readonly associative array PRED_RCS.
+
+## Library policy limitations and guarantees
+
+### Termination
+
+`DIE_ON_*` flags (`DIE_ON_USAGE`, `DIE_ON_CONFIG`, `DIE_ON_IOERR`, etc.)
+decide whether a given class of error calls `die()` or returns the
+corresponding `SYSEXITS` code. All flags default to enabled. `log()`
+never exits; only `die()` or an explicit exit after a flag test may
+terminate the process.
+
+### Privilege constraint
+
+Root execution is unsupported; bare-metal and provisioning use cases
+belong to dedicated platforms. The library aborts with `EX_NOPERM` if
+sourced with EUID 0. It also rejects any environment in which `id -u`
+reports 0 or `SUDO_UID`/`SUDO_USER` is set.
+
+### Path handling
+
+Paths supplied by external automation are canonicalized (`realpath`)
+and rejected if they resolve to `/` or to any entry in
+`SYS_FORBIDDEN_DIRS`. Unless an explicit relaxation option is given,
+the canonical result must also lie under `$HOME`.
+
+### Shell options
+
+The library requires the caller to have already enabled:
+
+- `set -u`
+- `set -o pipefail`
+
+Functions that must inspect possibly-unset namerefs locally relax
+nounset and restore it before returning or calling `log`/`die`.
+
+### Logging
+
+All diagnostic output goes through `log()` / `log_multiline()`, which
+guarantee a stderr (and ultimately `echo`) fallback if the primary
+log fd fails. `FATAL` is a severity level only; it does not itself
+terminate.
+
+### Bootstrap constraint
+
+Directory resolution and the initial source of this file must be
+performed by the runner preamble. This library cannot locate itself.
+
+### Session integrity and coreutils safety
+
+The library automatically performs session diagnostics when sourced.
+It checks that the standard TTY environment variables (`HOME`,
+`PATH`, `TERM`, etc.) are set and not empty. It also checks that the
+following Bash externals are present and callable:
+
+- `realpath`
+- `mktemp`
+- `timeout`
+- `whoami`
+- `grep`
+- `dirname`
+
+Failure of (or a missing) dependency is considered a session defect
+and will cause sourcing to fast-fail with the related diagnostic
+message returned over stderr.
+
+**Note:** The same function used internally by the library to test
+for dependencies is made available to callers for their own use (see
+the `require()` function documentation for details).
+
+The library additionally checks that the common POSIX built-ins used
+by library functions are present and usable. Note that sourcing may
+fail on minimalist distributions; it is the author’s position that
+such distributions are unsafe and not suited to non-interactive
+orchestration.
+
+The library also tests for non-glibc implementations and sets the
+readonly flag `NONGLIBC_COREUTILS` when found. When the flag is set,
+library functions that invoke coreutils binaries enable additional,
+best-effort safety nets. See the
+[Portability and limitations](#portability-and-limitations) section
+below.
+
+## Portability and limitations
+
+This library targets the GNU glibc coreutils implementation,
+and generally expects Bash externals to behave according to that
+standard. BusyBox/musl coreutils behavior may diverge. The
+library makes best-effort attempts to provide additional
+safeguards for environments (e.g., Alpine-based images) that
+rely on them, but full comparibility is not guaranteed in all
+cases and use of this library with BusyBox or similar minimal
+implementations is at the operator's risk. The core library
+file will log the presence of a non-glibc environment to stderr
+if detected. Detection is best-effort but not guaranteed for
+all possible host configurations.
+
+The library will attempt to detect a degraded environment, and
+will fast-fail with a corresponding diagnostic over stderr if
+possible. The library cannot (and does not attempt to) diagnose
+degraded or misbehaving Bash externals beyond logging when
+failure and recovery paths are taken, regardless of the
+coreutils implementation.
+
+*NOTICE to BSD host administrators*: This library does not
+guarantee compatibility with BSD distributions. BSD is untested
+and unsupported, and future support is unlikely. Deployment of
+this library to BSD hosts is at the operator's risk.
+
+## Future considerations ------------------------------------------------
+
+### Deferred features
+- Orchestrator-mediated zero-disk fd hand-off between concurrent
+processes. Would require a separate framed, non-closing reader;
+zerodisk_consume MUST NOT be extended for that purpose.
+- Private zerodisk fd registry (associative array keyed by a
+caller-supplied or generated recovery token, with optional PID
+attribution) so a corrupted or overwritten fd variable can be
+reclaimed.  Companion idea: zerodisk_mkfd returns
+"<fd> <recovery-token>" on stdout; callers that wish to participate
+store the token separately and later pass it to a recovery helper.
+Both mechanisms add complexity that may exceed the value of the
+problem; revisit only if lost-fd incidents appear in practice.
+
+
