@@ -11,7 +11,7 @@
 > [!WARNING]
 > **Alpha / Active Development:** This repository is currently in early alpha (`v0.1.2`) while core scaffolding, compliance pipelines, and APIs are being established. Interfaces and file layouts are subject to breaking changes without notice.
 
-Library providing scaffolding and helper functions for automated orchestration and runner scripts for CI/CD infrastructure. Includes logging, termination, path validation, dependency checking, and related primitives that may be used by non-interactive runners.
+A hardened Bash library that supplies the primitives needed to build non-interactive runners and orchestrators for CI/CD and automation. It is written to RHEL SysGov-aligned standards and is intended for environments where auditability, explicit failure modes, and least-privilege constraints matter.
 
 **Author:** Joshua Boley (jm.boley.se@gmail.com)  
 **Code reviews:** Performed against RHEL SysGov guidelines [`AGENT_POLICY.md`](AGENT_POLICY.md).
@@ -25,7 +25,9 @@ Supply a minimal, auditable foundation that lets a runner or orchestrator:
 - Terminate with documented `<sysexits.h>` codes
 - Validate and canonicalize paths supplied by automation
 - Verify required external commands
-- Operate safely under `set -eou pipefail`
+- Operate safely under `set -u` and `pipefail`
+
+The library is deliberately small. It does not attempt to be a general-purpose scripting framework. It exists to give automation authors a shared, reviewable set of contracts so that individual runners do not have to re-implement logging, path safety, or termination policy.
 
 ## Intended consumers
 
@@ -52,8 +54,19 @@ The library functions assume the following are available to the process user’s
 - `realpath` (or a compatible implementation; see `NONGLIBC_COREUTILS` / `UNSAFE_COREUTILS`)
 
 ## Feature categories and helpers
+The library is organized into load-ordered companion files under src/. Callers source 0-core.sh first; subsequent files assume it has already established the environment.
 
-- \[forthcoming\]
+- **Core (0-core.sh)**
+  Logging (log, log_multiline), termination (die), dependency checking (require), path validation (validate_path), and zero-disk temporary file descriptors (zerodisk_mkfd, zerodisk_consume, zerodisk_close). Also performs the load-time privilege gate, coreutils flavor probe, and session integrity checks.
+
+- **Validation (1-validation.sh)**
+  Higher-level path and configuration helpers that build on validate_path. Includes JSON shape validation support used by runners that consume declarative payloads.
+
+- **Containers (containers.sh)**
+  Helpers for inspecting and managing Podman/Docker-style containers (existence checks, health polling, start/stop orchestration). Intended for runners that deploy or test containerized workloads.
+
+- **Runner scaffolding (runner.sh)**
+Shared patterns for staging, deployment, and revision handling. Used by project-specific runners that need to coordinate repository content with a container data directory.
 
 ## Usage
 
