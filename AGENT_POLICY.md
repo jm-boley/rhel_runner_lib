@@ -74,11 +74,11 @@ Auditor instructions and review-annotation format support AU-6 (review and analy
 - Code and policy reports filed as separate files when both appear in the same cycle.
 
 #### Changed
-- [modify] Human-readable reports deferred to daily/weekly cadence or on-request; must distinguish open/closed and cross-reference REVIEWS.md with REMEDIATIONS.md.
-- [modify] “Missing report” unusual-activity rule applies only to agent-generated annotations.
-- [modify] Report structure expanded to Passed audits / Open issues / Closed issues with explicit ID citation, before/after snapshots, and disposition-to-REMEDIATIONS.md linkage (AU-6 evidence completeness).
-- [modify] Report cadence fixed at three-day (or on-request) rather than daily/weekly; open items carry forward across cycles.
-- [modify] Review and remediation dispositions differentiated: residual risk is code-audit only on reviews; needs review is policy-audit only on remediations.
+- Human-readable reports deferred to daily/weekly cadence or on-request; must distinguish open/closed and cross-reference REVIEWS.md with REMEDIATIONS.md.
+- “Missing report” unusual-activity rule applies only to agent-generated annotations.
+- Report structure expanded to Passed audits / Open issues / Closed issues with explicit ID citation, before/after snapshots, and disposition-to-REMEDIATIONS.md linkage (AU-6 evidence completeness).
+- Report cadence fixed at three-day (or on-request) rather than daily/weekly; open items carry forward across cycles.
+- Review and remediation dispositions differentiated: residual risk is code-audit only on reviews; needs review is policy-audit only on remediations.
 
 ## Under review
 The following candidate items are under consideration for addition to the normative checklist or auditor instructions. They are not yet binding.
