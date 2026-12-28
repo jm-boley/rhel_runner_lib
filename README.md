@@ -51,7 +51,7 @@ The library functions assume the following are available to the process user’s
 
 ## Feature categories and helpers
 
-- <forthcoming>
+- \[forthcoming\]
 
 ## Usage
 
