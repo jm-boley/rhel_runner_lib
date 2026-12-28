@@ -478,14 +478,12 @@ validate_path() {
         fi
     done
 
-    # positive allow-list (recommended)
+    # Confine access to HOME unless caller explicitly relaxes scope permissions.
     if ((!relaxed)); then
         [[ "${canonical_path}" == "${HOME}"/* || "${canonical_path}" == "${HOME}" ]] || {
             log ERROR "path ${canonical_path} is outside \$HOME"
             return $((SYSEXITS[CONFIG]))
         }
-
-        # Short-circuit DAC check to HOME
     fi
 
     # Make sure user has DAC permissions on first existing ancestor under -m
