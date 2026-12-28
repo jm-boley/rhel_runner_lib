@@ -102,7 +102,7 @@ The library adopts the `sysexits.h` range (64–78) and a small predicate contra
 
 #### Conventions
 
-All fatal, configuration, I/O, usage, and permission conditions use the `\<sysexits.h\>` range (64–78). The symbolic names are provided by the read-only associative array SYSEXITS:
+All fatal, configuration, I/O, usage, and permission conditions use the `sysexits.h` range (64–78). The symbolic names are provided by the read-only associative array SYSEXITS:
 ```
 declare -iA SYSEXITS=(
     [SUCCESS]=0      # Completed w/o errors
