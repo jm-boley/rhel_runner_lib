@@ -85,6 +85,21 @@ Agent scaffolding for auditing, reporting and other control artifacts includes:
 
 ## Usage
 
+### Sourcing the library
+
+The library is designed to be sourced, not executed. Callers must source `src/0-core.sh` first; every subsequent file begins with a preamble guard that aborts unless `_LIB_CORE_SOURCED` is set.
+
+On source, [`0-core.sh`](src/0-core.sh) performs a fixed sequence of load-time checks before any function definitions are made available. Failure of any check causes an immediate exit with a documented `sysexits.h` code and a diagnostic on stderr. The checks are:
+
+- **Privilege gate** — Aborts with `EX_NOPERM` if `EUID` is 0, if `id -u` reports 0, or if `SUDO_UID` / `SUDO_USER` is set. Root execution is unsupported. (NIST AC-6; DISA SRG-OS least-privilege rules)
+- **Session integrity** — Verifies that required environment variables (`HOME`, `PATH`, `TERM`, and others documented in the source) are present and non-empty. A missing or empty variable is treated as a degraded TTY and aborts with `EX_SOFTWARE`. (NIST AU-2, CM-6, SI-7)
+- **Shell-option contract** — Requires that the caller has already enabled `set -u` and `set -o pipefail`. Absence is an environment defect. (NIST CM-6, SI-11)
+- **POSIX / bash built-ins probe** — Confirms that the built-ins the library itself relies on (`command`, `type`, `printf`, `read`, `mapfile`, `local`, `[[ ]]`, etc.) are present and functional. A minimal or “pure POSIX” bash that has omitted any of them is rejected. (NIST CM-6, SI-7)
+- **External utilities probe** — Calls `require()` (documented below) on the core set of externals (`realpath`, `mktemp`, `timeout`, `whoami`, `grep`, `dirname`). A missing utility aborts with `EX_UNAVAILABLE`. (NIST AU-2, CM-6)
+- **Coreutils flavor probe** — Sets the readonly flag `NONGLIBC_COREUTILS` when a non-GNU implementation is detected. When the flag is set, certain helpers enable additional best-effort safety nets; the library does not claim full compatibility with BusyBox/musl or other non-glibc environments. (NIST CM-6, SI-7; residual risk explicitly documented)
+
+These checks are intentional and non-optional. They exist so that a runner fails fast and auditable rather than continuing in a partially initialized state. Operators who need different behavior should wrap the source in their own preamble and handle the documented exit codes; the library itself does not provide an escape hatch for the privilege or built-in probes.
+
 ### Logging and die()
 
 Library helpers and scaffolding log all events to a reporting file descriptor (`stderr` by default). The `log()` and `log_multiline()` functions described below never terminate the process; only `die()` or an explicit exit after a `DIE_ON_*` test may do so. This separation keeps diagnostic output available even when a runner chooses to continue after a non-fatal condition. The `src/0-core.sh` file may be consulted for detailed, per-function usage and side-effects (if any) details. 
@@ -107,7 +122,7 @@ The library also provides (and internally uses) a **`die()`** function for unrec
 - **`DIE_ON_OSERR`** — Die on unrecoverable O/S errors, such as file descriptor exhaustion.
 - **`DIE_ON_OSFILE`** — Die when an expected system or service configuration file is missing.
 
-**Note**: All `DIE_ON_*` flags are "on" by default. Callers must opt-out if they intend to provide their own recovery paths. Also, system and service UNIX sockets (e.g., `/run/systemd/journal/socket`, `/run/openvswitch/db.sock`, etc.) are *always* considered resources; callers should manage `DIE_ON_UNAVAILBLE` (and expect `SYSEXITS[UNAVAILABLE]` return codes) when library functions are used with sockets.
+**Note**: All `DIE_ON_*` flags are "on" by default. Callers must opt-out if they intend to provide their own recovery paths. Also, system and service UNIX sockets (e.g., `/run/systemd/journal/socket`, `/run/openvswitch/db.sock`, etc.) are *always* considered resources; callers should manage `DIE_ON_UNAVAILABLE` (and expect `SYSEXITS[UNAVAILABLE]` return codes) when library functions are used with sockets.
 
 ### Exit and return codes
 
