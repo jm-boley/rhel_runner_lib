@@ -145,11 +145,20 @@ readonly PRED_RCS
 ### Requiring dependencies
 
 The library provides (and internally uses) a **`require()`** function that safely probes the environment for the presence of a list of callable dependencies. It is highly recommended that runner scripts incorporate the `require()` function into their own pre-flight checks at their earliest convenience. For example:
+```bash
+# In preamble:
+DIE_ON_UNAVAILABLE=0
+...
 
-```
 # Verify that python3 and the RabbitMQ server and utilities are callable from the user TTY
 require python3 rabbitmq-server rabbitmqctl rabbitmq-diagnostics rabbitmq-queues ||
   die $((SYSEXITS[UNAVAILABLE])) "${BASH_SOURCE[0]##*/}: required dependencies not found; aborting..."
+
+# Or alternatively:
+if ! require python3 rabbitmq-server; then
+  log ERROR "required dependencies missing; entering degraded mode"
+  # recovery path continues here
+fi
 ```
 
 Missing dependencies are automatically logged via `log()` after the checks are performed; callers are not required to retrieve details over `stderr` for logging.
