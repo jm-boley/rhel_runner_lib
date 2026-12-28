@@ -66,7 +66,7 @@ The library is organized into load-ordered companion files under src/. Callers s
   Helpers for inspecting and managing Podman/Docker-style containers (existence checks, health polling, start/stop orchestration). Intended for runners that deploy or test containerized workloads.
 
 - **Runner scaffolding (runner.sh)**
-Shared patterns for staging, deployment, and revision handling. Used by project-specific runners that need to coordinate repository content with a container data directory.
+Shared patterns for staging, deployment, and revision handling. Used by project-specific runners that need to coordinate repository content with a container data directory (early WIP; subject to change and partial migration to `containers.sh`).
 
 Additional helpers may be added as companion files. Each file is expected to begin with a preamble guard that aborts unless `0-core.sh` has already been sourced.
 
