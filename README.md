@@ -1,6 +1,7 @@
 # README.md
 
-Core library code for automated orchestration and runner scripts.
+[!WARNING]
+**Alpha / Active Development:** This repository is currently in early alpha (`v0.1.2`) while core scaffolding, compliance pipelines, and APIs are being established. Interfaces and file layouts are subject to breaking changes without notice.
 
 Library providing scaffolding and helper functions for automated
 orchestration and runner scripts. Includes logging, termination,
