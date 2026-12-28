@@ -1,34 +1,33 @@
 # README.md
 
-[!WARNING]
-**Alpha / Active Development:** This repository is currently in early alpha (`v0.1.2`) while core scaffolding, compliance pipelines, and APIs are being established. Interfaces and file layouts are subject to breaking changes without notice.
+![Status](https://shields.io)
+![Version](https://shields.io)
+![Target](https://shields.io)
+![Shell](https://shields.io)
+![Compliance](https://shields.io)
 
-Library providing scaffolding and helper functions for automated
-orchestration and runner scripts. Includes logging, termination,
-path validation, dependency checking, and related primitives
-that may be used by non-interactive runners.
+> [!WARNING]
+> **Alpha / Active Development:** This repository is currently in early alpha (`v0.1.2`) while core scaffolding, compliance pipelines, and APIs are being established. Interfaces and file layouts are subject to breaking changes without notice.
+
+Library providing scaffolding and helper functions for automated orchestration and runner scripts for CI/CD infrastructure. Includes logging, termination, path validation, dependency checking, and related primitives that may be used by non-interactive runners.
 
 **Author:** Joshua Boley (jm.boley.se@gmail.com)  
-**Code reviews:** Performed against RHEL SysGov guidelines (see `AGENTS.md`).
+**Code reviews:** Performed against RHEL SysGov guidelines [`AGENT_POLICY.md`](AGENT_POLICY.md).
 **Version:** 0.1.2 (alpha)
-
-While the major version remains 0, breaking changes may occur in any minor or patch release.  
-`LIB_CORE_VERSION` holds the version string of the loaded library.
 
 ## Purpose
 
 Supply a minimal, auditable foundation that lets a runner or orchestrator:
 
 - Emit structured, fallback-protected log messages
-- Terminate with documented sysexits.h codes
+- Terminate with documented `<sysexits.h>` codes
 - Validate and canonicalize paths supplied by automation
 - Verify required external commands
-- Operate safely under `set -u` / `pipefail`
+- Operate safely under `set -eou pipefail`
 
 ## Intended consumers
 
-Non-interactive runners invoked from git hooks, CI jobs, or other automation.  
-Interactive use is unsupported.
+Non-interactive runners invoked from git hooks, CI jobs, or other automation. Interactive use is unsupported.
 
 ## Requirements and dependencies
 
