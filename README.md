@@ -53,7 +53,7 @@ The library functions assume the following are available to the process user’s
 - GNU coreutils
 - `realpath` (or a compatible implementation; see `NONGLIBC_COREUTILS` / `UNSAFE_COREUTILS`)
 
-## Feature categories and helpers
+## Library layout and helpers
 The library is organized into load-ordered companion files under src/. Callers source `0-core.sh` first; subsequent files assume it has already established the environment.
 
 - **Core (0-core.sh)**
@@ -67,6 +67,8 @@ The library is organized into load-ordered companion files under src/. Callers s
 
 - **Runner scaffolding (runner.sh)**
 Shared patterns for staging, deployment, and revision handling. Used by project-specific runners that need to coordinate repository content with a container data directory.
+
+Additional helpers may be added as companion files. Each file is expected to begin with a preamble guard that aborts unless `0-core.sh` has already been sourced.
 
 ## Usage
 
