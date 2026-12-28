@@ -194,13 +194,14 @@ Formatting of annotations, remediations, and human-readable reports is defined i
 - Each remediation entry cites the review item ID, the disposition closed, the commit or patch that implemented the change, and the date/actor.
 - Periodic and on-request reports must distinguish open versus closed items and cross-reference `auditing/REVIEWS.md` IDs with the corresponding `auditing/REMEDIATIONS.md` entries.
 
-### Policy-document Re-validation
-- `AGENTS.md` and `AGENT_POLICY.md` are re-validated at least annually, or whenever either document is changed.
-- Any update to `AGENT_POLICY.md` (including control-matrix or “under review” changes) must be reviewed by both an agent and the project administrator against the regimens and control IDs touched by the revision before the update is accepted.
-
 ### Human-readable Reporting Parameters
 - Human-readable reports are generated on a three-day cadence (or on explicit user request) rather than per commit, to avoid sparse single-item reports.
 - Reports are written as Markdown and filed under a project `reports/` directory.
 - Reports include both open audit items (`auditing/REVIEWS.md` only) and closed remediations (`auditing/REVIEWS.md` items referenced by `auditing/REMEDIATIONS.md` items) filed since the last report cycle.
 - Any open audit items from previous report cycles that have not been closed carry over to the new cycle.
 - Code audits and policy audits are filed separately; if both are present in a report cycle then create separate files for each.
+
+### Policy-document Re-validation
+- `AGENTS.md` and `AGENT_POLICY.md` are re-validated at least annually, or whenever either document is changed.
+- Any update to `AGENT_POLICY.md` (including control-matrix or “under review” changes) must be reviewed by both an agent and the project administrator against the regimens and control IDs touched by the revision before the update is accepted.
+- Consult FORMATTING.md for AGENT_POLICY.md update requirements.
