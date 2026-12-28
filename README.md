@@ -112,6 +112,7 @@ declare -iA SYSEXITS=(
     [UNAVAILABLE]=69 # System resource/dependency missing
     [SOFTWARE]=70    # Internal logic error
     [OSERR]=71       # System/OS operations failure (pipes, fork)
+    [OSFILE]=72      # Critical system file is missing, unreadable or malformed
     [CANTCREAT]=73   # Unable to create user requested file
     [IOERR]=74       # I/O error during file operation
     [NOPERM]=77      # User process lacks permissions (DAC)
@@ -119,6 +120,8 @@ declare -iA SYSEXITS=(
 )
 readonly SYSEXITS
 ```
+
+**Note**: `EX_OSFILE` (and the associated `DIE_ON_OSFILE` policy toggle) has strictly limited utility for standard runner and orchestration scripts; provisioning and root-level control scripts are out of scope for this library. It is included in the documentation strictly as a formality pending a final decision regarding its disposition, and is subject to removal at any time.
 
 #### Predicate results
 
