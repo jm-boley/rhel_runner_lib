@@ -1,4 +1,4 @@
-# README.md
+# RHEL Runner Library
 
 ![Status](https://img.shields.io/badge/Status-Alpha-yellow)
 ![Version](https://img.shields.io/badge/Version-0.1.2--alpha-blue)
@@ -103,7 +103,7 @@ The library adopts the `sysexits.h` range (64–78) and a small predicate contra
 #### Conventions
 
 All fatal, configuration, I/O, usage, and permission conditions use the `sysexits.h` range (64–78). The symbolic names are provided by the read-only associative array SYSEXITS:
-```
+```bash
 declare -iA SYSEXITS=(
     [SUCCESS]=0      # Completed w/o errors
     [USAGE]=64       # API usage violation
@@ -132,7 +132,7 @@ Helpers that answer a yes/no question use a distinct contract:
     policy violation)
 
 These values are exposed as the read-only associative array PRED_RCS:
-```
+```bash
 declare -iA PRED_RCS=(
     [PASSED]=0    # Pass/true
     [FAILED]=1    # Fail/false
