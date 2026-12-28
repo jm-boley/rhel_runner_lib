@@ -1,6 +1,6 @@
 # README.md
 
-![Status](https://img.shields.io/badge/Status-Active-brightgreen)
+![Status](https://img.shields.io/badge/Status-Alpha-yellow)
 ![Version](https://img.shields.io/badge/Version-0.1.2--alpha-blue)
 ![Platform](https://img.shields.io/badge/Platform-RHEL_9%2B-red?logo=redhat&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE.md)
