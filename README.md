@@ -81,7 +81,7 @@ Library helpers and scaffolding log all events to a reporting file descriptor (`
 
 Callers may adjust two globals before sourcing the library (or immediately after) to control logging behavior:
 
-- **`LOG_LVL_DEFAULT`** — Minimum severity that will be emitted (default INFO). Messages below this threshold are discarded. Recognized values are the same normalized levels used by log() (DEBUG, INFO, WARN, ERROR, FATAL).
+- **`LOG_LVL`** — Minimum severity that will be emitted (default INFO). Messages below this threshold are discarded. Recognized values are the same normalized levels used by log() (DEBUG, INFO, WARN, ERROR, FATAL).
 - **`LOG_FD`** — File descriptor to which log lines are written (default 2, stderr). This may be set when a runner wants to send structured logs to a dedicated descriptor while leaving stderr free for other output.
 
 The library also provides (and internally uses) a **`die()`** function for unrecoverable errors, which internally calls `log` and exits with a caller-provided exit code and message. Callers may configure the library's internal `die()` usage policy with the following policy control knobs:
