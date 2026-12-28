@@ -84,7 +84,7 @@ Callers may adjust two globals before sourcing the library (or immediately after
 - **`LOG_LVL`** — Minimum severity that will be emitted (default INFO). Messages below this threshold are discarded. Recognized values are the same normalized levels used by log() (DEBUG, INFO, WARN, ERROR, FATAL).
 - **`LOG_FD`** — File descriptor to which log lines are written (default 2, stderr). This may be set when a runner wants to send structured logs to a dedicated descriptor while leaving stderr free for other output.
 
-The library also provides (and internally uses) a **`die()`** function for unrecoverable errors, which internally calls `log` and exits with a caller-provided exit code and message. Callers may configure the library's internal `die()` usage policy with the following policy control knobs:
+The library also provides (and internally uses) a **`die()`** function for unrecoverable errors, which internally calls `log()` and exits with a caller-provided exit code and message. Callers may configure the library's internal `die()` usage policy with the following policy control knobs:
 
 - **`DIE_ON_USAGE`** — Die on helper API contract violations.
 - **`DIE_ON_CONFIG`** — Die on caller-supplied argument and data errors. Also fires for `EX_DATAERR` category errors.
