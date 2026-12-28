@@ -5,6 +5,14 @@
 [[ -n "${_LIB_VALIDATION_SOURCED:-}" ]] && return 0
 declare -ir _LIB_VALIDATION_SOURCED=1
 
+# NOTICE: This list MUST be kept up-to-date. Any dependencies not
+# present should be added ASAP as the library is updated.
+declare -a _LIB_VALIDATION_REQS=(
+    jq
+)
+require "${_LIB_VALIDATION_REQS[@]}" || exit $?
+unset -a _LIB_VALIDATION_REQS
+
 # Tests whether the given variable name is valid. A valid bash
 # variable contains only alphanumerics and underscores; a
 # variable name containing any other character will fail the
