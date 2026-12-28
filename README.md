@@ -48,10 +48,17 @@ BSD is untested and unsupported (see
 
 ### External coreutils and extras
 
-The library functions assume the following are available to the process user’s TTY session:
+The core library functions assume the following are available to the process user’s TTY session:
 
 - GNU coreutils
 - `realpath` (or a compatible implementation; see `NONGLIBC_COREUTILS` / `UNSAFE_COREUTILS`)
+- `mktemp`
+- `timeout`
+- `whoami` (for auditable logging)
+- `grep`
+- `dirname`
+
+**Note**: Optional helper sources (e.g., [containers.sh](src/containers.sh)) will have additional requirements. Consult the preamble documentation for each you intend to source for the specifics.
 
 ## Library layout and helpers
 The library is organized into load-ordered companion files under `src/`. Callers source `0-core.sh` first; subsequent files assume it has already established the environment.
