@@ -72,14 +72,55 @@ Additional helpers may be added as companion files. Each file is expected to beg
 
 ## Usage
 
-### Conventions
+### Logging and die()
 
-Exit and return codes
-- All fatal, configuration, I/O, usage, and permission conditions use
-  the sysexits.h range (64–78).  The symbolic names are provided by
-  the readonly associative array SYSEXITS.
+Library helpers and scaffolding log all events to a reporting file descriptor (`stderr` by default). The `log()` and `log_multiline()` functions described below never terminate the process; only `die()` or an explicit exit after a `DIE_ON_*` test may do so. This separation keeps diagnostic output available even when a runner chooses to continue after a non-fatal condition.
 
-### Predicate results
+- **`log()`** — Emits a single structured line. Useful for discrete events (a path validation failure, a missing dependency, a container state transition). It normalizes the severity level, applies the configured log threshold, and falls back to stderr then echo if the primary descriptor fails.
+- **`log_multiline()`** — Accepts one or more strings that may contain embedded newlines, splits them into individual lines, and passes each line to log(). Useful when a helper produces multi-line diagnostic output (for example, the stderr of an external command or a multi-paragraph configuration error) and you want every line to carry the same timestamp, level, and source attribution.
+
+Callers may adjust two globals before sourcing the library (or immediately after) to control logging behavior:
+
+- **`LOG_LVL_DEFAULT`** — Minimum severity that will be emitted (default INFO). Messages below this threshold are discarded. Recognized values are the same normalized levels used by log() (DEBUG, INFO, WARN, ERROR, FATAL).
+- **`LOG_FD`** — File descriptor to which log lines are written (default 2, stderr). Set this when a runner wants to send structured logs to a dedicated descriptor while leaving stderr free for other output.
+
+The library also provides (and internally uses) a **`die()`** function for unrecoverable errors, which internally calls `log` and exits with a caller-provided exit code and message. Callers may configure the library's internal `die()` usage policy with the following policy control knobs:
+
+- **`DIE_ON_USAGE`** — Die on helper API contract violations.
+- **`DIE_ON_CONFIG`** — Die on caller-supplied argument and data errors. Also fires for `EX_DATAERR` category errors.
+- **`DIE_ON_SOFTWARE`** — Die on internal logic errors and invalid dependency output.
+- **`DIE_ON_IOERR`** — Die on I/O errors, such as broken file descriptor redirection.
+- **`DIE_ON_UNAVAILABLE`** — Die when an expected system or environment resource is unavailable.
+- **`DIE_ON_OSERR`** — Die on unrecoverable O/S errors, such as file descriptor exhaustion.
+- **`DIE_ON_OSFILE`** — Die when an expected system or service file is missing.
+
+**Note**: All `DIE_ON_*` flags are set by default. Callers must opt-out if they intend to provide their own recovery paths.
+
+### Exit and return codes
+
+The library adopts the `sysexits.h` range (64–78) and a small predicate contract so that every failure mode is both machine-readable and auditable. On regulated infrastructure this gives operators a stable vocabulary for correlating runner exits with control objectives (for example, AU-2 / AU-3 audit-record content, AU-6 review, and CM-6 configuration settings). The same codes also supply the evidence trail needed for graceful-degradation and recovery reviews: an `EX_IOERR` or `EX_UNAVAILABLE` is distinguishable from an `EX_SOFTWARE` logic error, and a predicate returning `UNKNOWN` (3) explicitly records that an external dependency prevented evaluation rather than that the library itself failed.
+
+#### Conventions
+
+All fatal, configuration, I/O, usage, and permission conditions use the `\<sysexits.h\>` range (64–78). The symbolic names are provided by the read-only associative array SYSEXITS:
+```
+declare -iA SYSEXITS=(
+    [SUCCESS]=0      # Completed w/o errors
+    [USAGE]=64       # API usage violation
+    [DATAERR]=65     # User data format errors
+    [NOINPUT]=66     # Input file missing or unreadable
+    [UNAVAILABLE]=69 # System resource/dependency missing
+    [SOFTWARE]=70    # Internal logic error
+    [OSERR]=71       # System/OS operations failure (pipes, fork)
+    [CANTCREAT]=73   # Unable to create user requested file
+    [IOERR]=74       # I/O error during file operation
+    [NOPERM]=77      # User process lacks permissions (DAC)
+    [CONFIG]=78      # Invalid configuration or argumentation
+)
+readonly SYSEXITS
+```
+
+#### Predicate results
 
 Helpers that answer a yes/no question use a distinct contract:
 - 0 passed / true
@@ -87,7 +128,29 @@ Helpers that answer a yes/no question use a distinct contract:
 - 3 indeterminate (external state prevented evaluation; not a
     policy violation)
 
-These values are exposed as the readonly associative array PRED_RCS.
+These values are exposed as the read-only associative array PRED_RCS:
+```
+declare -iA PRED_RCS=(
+    [PASSED]=0    # Pass/true
+    [FAILED]=1    # Fail/false
+    [UNKNOWN]=3   # Inconclusive (e.g., dependency failure)
+)
+readonly PRED_RCS
+```
+**Note:** `UNKNOWN` is *only* used when external failure modes cannot be determined. In all other cases an appropriate `EX_*` code is returned to the caller for environment failure signaling and traceability.
+
+### Requiring dependencies
+
+The library provides (and internally uses) a **`require()`** function that safely probes the environment for the presence of a list of callable dependencies. It is highly recommended that runner scripts incorporate the **`require()`** function into their own pre-flight checks at their earliest convenience. For example:
+
+```
+# Verify that python3 and the RabbitMQ server and utilities are callable from the user TTY
+_missing="$(require python3 rabbitmq-server rabbitmqctl rabbitmq-diagnostics rabbitmq-queues)" ||
+  die $((SYSEXITS[UNAVAILABLE])) "${BASH_SOURCE[0]##*/}: required dependencies not found: ${_missing}"
+```
+
+**Note:** `require()` internally calls `die()` if dependencies are not found. When `DIE_ON_UNAVAILABLE` is turned off--recommended for callers that provide their own fallback paths for missing environment assets--the given call pattern will replicate that behavior when
+pre-flight checks must fast-fail execution at startup.
 
 ## Library policy limitations and guarantees
 
@@ -210,5 +273,3 @@ reclaimed.  Companion idea: zerodisk_mkfd returns
 store the token separately and later pass it to a recovery helper.
 Both mechanisms add complexity that may exceed the value of the
 problem; revisit only if lost-fd incidents appear in practice.
-
-
