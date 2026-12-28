@@ -156,7 +156,7 @@ and generally expects Bash externals to behave according to that
 standard. BusyBox/musl coreutils behavior may diverge. The
 library makes best-effort attempts to provide additional
 safeguards for environments (e.g., Alpine-based images) that
-rely on them, but full comparibility is not guaranteed in all
+rely on them, but full compatibility is not guaranteed in all
 cases and use of this library with BusyBox or similar minimal
 implementations is at the operator's risk. The core library
 file will log the presence of a non-glibc environment to stderr
@@ -175,7 +175,7 @@ guarantee compatibility with BSD distributions. BSD is untested
 and unsupported, and future support is unlikely. Deployment of
 this library to BSD hosts is at the operator's risk.
 
-## Future considerations ------------------------------------------------
+## Future considerations
 
 ### Deferred features
 - Orchestrator-mediated zero-disk fd hand-off between concurrent
