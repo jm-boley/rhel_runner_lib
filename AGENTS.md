@@ -11,11 +11,11 @@ SysGov-aligned requirements.
 
 ### 1. Exit-code contract
 - All error paths use sysexits.h codes (64–78) exposed via SYSEXITS.
-- Predicate helpers use only PRED_RCS (0/1/3).
+- Predicate helpers use only PRED_RCS (0/1/2).
 - No bare exit 1 or undocumented numeric codes.
 - EX_OSERR, EX_IOERR, EX_NOPERM and EX_SOFTWARE are used in predicates for auditability of failure modes.
 - EX_USAGE and EX_CONFIG are used in predicates for API contract violations for auditability of regressed user code.
-- PRED_RCS[EXT_FAILURE] (3) is used only when no EX_* failure mode can be reliably established.
+- PRED_RCS[EXT_FAILURE] is used only when no EX_* failure mode can be reliably established.
 
 ### 2. Termination policy
 - Only die() or an explicit exit after a DIE_ON_* test may terminate.
@@ -104,14 +104,27 @@ Process and staging controls that separate assessment from maintenance. These ru
 ### Review parameters (AU-6)
 - Code audits are performed at each commit and are scoped to the updated code.
 - Findings are reported to the project administrator.
-- In addition to the `REVIEWS.md` annotation, the assessing agent must generate a human-readable report.
+- Human-readable reports are generated on a daily or weekly cadence (or on explicit user request) rather than per commit, to avoid sparse single-item reports.
 - “Unusual” activity (the AU-6 organization-defined parameter) includes, at minimum:
   - A commit that modifies live sources under `src/` without a corresponding assessment-stage report and administrator approval.
   - An agent that removes or rewrites history in `REVIEWS.md` or `CHANGELOG.md`.
   - A change to `AGENTS.md` or `AGENT_POLICY.md` that is not itself recorded as a policy delta and reviewed.
   - Presence of a `.tmp` lock that is removed before administrator confirmation.
   - Introduction of a new external command, `eval`, or unquoted expansion on external data without an accompanying checklist citation.
-  - A review annotation that claims “no defects” while a required report is missing.
+  - An agent-generated review annotation that claims “no defects” while a required report is missing.
+- Human-generated annotations are not classified as unusual solely for lack of an immediate report; they must be incorporated into the next agent-produced report.
+
+### Human review hand-off
+- A human reviewer performs only assessment-phase actions: identify the regression or non-conformity and state the recommended remediation.
+- The human then submits the finding to the agent on watch.
+- The agent on watch generates the `REVIEWS.md` annotation (with review item ID) and includes the item in the next scheduled or on-request report.
+- The remainder of the two-phase process is unchanged.
+
+### Review item IDs and REMEDIATIONS.md
+- Every `REVIEWS.md` annotation receives a stable review item ID of the form `R-YYYYMMDD-NNN` (date of the annotation plus a zero-padded sequence number for that day).
+- `REMEDIATIONS.md` is the append-only companion that records closure of review items.
+- Each remediation entry cites the review item ID, the disposition closed, the commit or patch that implemented the change, and the date/actor.
+- Periodic and on-request reports must distinguish open versus closed items and cross-reference `REVIEWS.md` IDs with the corresponding `REMEDIATIONS.md` entries.
 
 ### Policy-document re-validation
 - `AGENTS.md` and `AGENT_POLICY.md` are re-validated at least annually, or whenever either document is changed.
@@ -133,15 +146,24 @@ Agents must follow these rules when modifying `AGENT_POLICY.md`:
 - Do not rewrite earlier changelog entries.
 
 ### Report requirements
-- Reports are written as Markdown and filed under a project `reviews/` directory.
+- Reports are written as Markdown and filed under a project `reports/` directory.
+- Reports include both open audit items (REVIEWS.md only) and closed remediations (REVIEWS.md items referenced by REMEDIATIONS.md items) filed since the last report cycle.
+- Any open audit items from previous report cycles that have not been closed carry over to the new cycle.
 - Filename format: `<code|policy>_<%Y-%m-%dT%H%M%S>_<agent-id>.md` (timestamp in UTC).
 - Required sections:
-  - **Preamble** — agent ID, date, review start and finish timestamps, project version, and a brief statement of the nature of the audit (new commit, user-requested, policy update audit, etc.).
-  - **Executive review summary** — concise brief of the audit results and recommended actions.
-  - **Findings** — exhaustive breakdown. Code and policy audits follow divergent specifications:
-    - Code audits: Each finding names the function or code section, states the result, lists the compliance controls applied (AGENTS.md checklist items and AGENT_POLICY.md policy-matrix IDs), and (on failure) includes the participating code segment with source-file line numbers plus a brief explanation of the regulatory violation. When several findings share the same code segment, extract the segment to a figure and reference it.
-    - Policy audits: Each finding names the section and checklist item under review, states the result, lists the AGENT_POLICY.md policy matrix item applied, and (on failure) shows the checklist item that failed with a brief explanation of the regulatory violation. When a checklist item violates several controls, extract the checklist item to a figure and reference it.
-  - **Recommended remediations** — companion to Findings; recommended actions for each failed item on a per-item basis.
+  - **Preamble** — agent ID, date, review start and finish timestamps, project version, and a brief statement of the nature of the reported items (new commit audits, maintenance regressions, discovered compliance violations, etc).
+  - **Executive review summary** — concise brief of the audit results and recommended or taken actions.
+  - **Passed audits** - list of audits that passed with no required remediations. Code and policy entries follow divergent specifications:
+    - Code audits: Each entry references the REVIEWS.md item ID, reviewed function or code section, lists the compliance controls (AGENTS.md checklist items and AGENT_POLICY.md policy-matrix IDs) satisfied and gives a brief summary of concerns addressed.
+    - Policy audits: Each entry references the REVIEWS.md item ID, reviewed checklist item and its section, lists the AGENT_POLICY.md policy matrix item applied and gives a brief summary of concerns addressed.
+  - **Open issues** — exhaustive breakdown of failed audits lacking documented remediations. Code and policy entries follow divergent specifications:
+    - Code audits: Entries are organized into 3-4 subsection paragraphs. Each entry cites the REVIEWS.md item ID, names the function or code section and lists the compliance controls applied (AGENTS.md checklist items and AGENT_POLICY.md policy-matrix IDs) in a header subsection. Entries also include a snapshot of the participating code segment with source-file line numbers in the following subsection, a brief explanation of the regulatory violation in the next subsection and an assessment of likely failure paths/vulnerabilities to calling code in the last. When several entries share the same code segment, extract the segment to a figure and reference it.
+    - Policy audits: Entries are organized into 3 subsection paragraphs. Each entry cites the REVIEWS.md item ID, names the section and checklist item under review and lists the AGENT_POLICY.md policy matrix item applied in the header, shows the checklist item that failed with a brief explanation of the regulatory violation in the second subsection and provides an analysis of policy drift and its implications in the last subsection. When a checklist item violates several controls, extract the checklist item to a figure and reference it.
+  - **Closed issues** — review of failed audits with documented remediations. Code and policy entries follow divergent specifications:
+    - Code audits: Entries are organized into 2-3 subsection paragraphs. Each entry cites the REVIEWS.md item ID, names the function or code section and lists the compliance controls applied (AGENTS.md checklist items and AGENT_POLICY.md policy-matrix IDs) in a header subsection. Entries include a recap of the original defect in the following subsection with before and after snapshots of the participating code segment (source-file line numbers included) in the final subsection. When several entries share the same before-after snapshots, extract it to a figure and reference it.
+    - Policy audits: Entries are organized into 2-3 subsection paragraphs. Each entry cites the REVIEWS.md item ID, names the section and checklist item under review and lists the AGENT_POLICY.md policy matrix item that applied during the originating audit in the first subsection, briefly recaps the original findings in the second subsection, explains the corrections applied with before and after snapshots and states whether the original checklist item is now satisfied, still residual risk, or requires further action in the third. When a checklist item before and after snapshot is shared by several entries, extract it to a figure and reference it.
+  - **Recommended remediations** — companion to Open issues; recommended actions for each failed item on a per-item basis.
+- Every Open or Closed entry must match a REVIEWS.md disposition (defect or residual risk), and when closed match a corresponding REMEDIATIONS.md entry.
 - Report generation occurs during the assessment stage and does not modify live sources under `src/`.
 
 ### Procedure summary

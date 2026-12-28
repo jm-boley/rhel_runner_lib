@@ -40,15 +40,18 @@ The normative checklist in `AGENTS.md` (items 1–12) is the current policy. The
 Auditor instructions and review-annotation format support AU-6 (review and analysis) and CM-3 (configuration change control) by making the criteria and the evidence trail versioned and append-only.
 
 ### Working revision deltas
-
-[0.1.1] - 2026-12-27
-- <empty>
+- [add] Human review hand-off formalized: humans perform assessment-phase actions only and submit to the agent on watch.
+- [add] Review item IDs (R-YYYYMMDD-NNN) required on every REVIEWS.md annotation.
+- [add] REMEDIATIONS.md introduced as append-only companion for closed items.
+- [modify] Human-readable reports deferred to daily/weekly cadence or on-request; must distinguish open/closed and cross-reference REVIEWS.md with REMEDIATIONS.md.
+- [modify] “Missing report” unusual-activity rule applies only to agent-generated annotations.
+- [modify] Report structure expanded to Passed audits / Open issues / Closed issues with explicit ID citation, before/after snapshots, and disposition-to-REMEDIATIONS.md linkage (AU-6 evidence completeness).
 
 ## Changelog
 
-### [0.1.0] - 2026-12-26
+## [0.1.0] - 2026-12-26
 
-#### Added
+### Added
 - Initial policy document.
 - Placeholder for the current agent policy schema (to be filled).
 - Under-review candidates drawn from RHEL/DISA STIG SRGs, NIST SP 800-53 Rev 5 (AU family), FedRAMP baselines, and DARPA high-assurance practices.
@@ -56,7 +59,7 @@ Auditor instructions and review-annotation format support AU-6 (review and analy
 
 ### [0.1.1] - 2026-12-27
 
-#### Added
+### Added
 - Two-phase audit and remediation procedure (assessment is read-only; update requires explicit administrator approval).
 - Explicit mapping of the assessment/remediation separation to NIST SP 800-53A assessment methods, CM-3, and AU-6.
 - Defined review parameters (commit-scoped audits) and mandatory human-readable report artifact under reviews/.
