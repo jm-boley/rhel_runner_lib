@@ -98,11 +98,13 @@ On source, [`0-core.sh`](src/0-core.sh) performs a fixed sequence of load-time c
 - **External utilities probe** — Calls `require()` (documented below) on the core set of externals (`realpath`, `mktemp`, `timeout`, `whoami`, `grep`, `dirname`). A missing utility aborts with `EX_UNAVAILABLE`. (NIST AU-2, CM-6)
 - **Coreutils flavor probe** — Sets the readonly flag `NONGLIBC_COREUTILS` when a non-GNU implementation is detected. When the flag is set, certain helpers enable additional best-effort safety nets; the library does not claim full compatibility with BusyBox/musl or other non-glibc environments. (NIST CM-6, SI-7; residual risk explicitly documented)
 
+**Note**: Companion library sources ([`1-validation.sh`](src/validation), [`containers.sh`](src/containers.sh), etc.) probe for their own unique dependencies (if any) and abort with `EX_UNAVAILABLE` if a utility is missing.
+
 These checks are intentional and non-optional. They exist so that a runner fails fast and auditable rather than continuing in a partially initialized state. Operators who need different behavior should wrap the source in their own preamble and handle the documented exit codes; the library itself does not provide an escape hatch for the privilege or built-in probes.
 
 ### Logging and die()
 
-Library helpers and scaffolding log all events to a reporting file descriptor (`stderr` by default). The `log()` and `log_multiline()` functions described below never terminate the process; only `die()` or an explicit exit after a `DIE_ON_*` test may do so. This separation keeps diagnostic output available even when a runner chooses to continue after a non-fatal condition. The `src/0-core.sh` file may be consulted for detailed, per-function usage and side-effects (if any) details. 
+Library helpers and scaffolding log all events to a reporting file descriptor (`stderr` by default). The `log()` and `log_multiline()` functions described below never terminate the process; only `die()` or an explicit exit after a `DIE_ON_*` test may do so. This separation keeps diagnostic output available even when a runner chooses to continue after a non-fatal condition. The [`src/0-core.sh`](src/0-core.sh) file may be consulted for detailed, per-function usage and side-effects (if any) details. 
 
 - **`log()`** — Emits a single structured line. Useful for discrete events (a path validation failure, a missing dependency, a container state transition). It normalizes the severity level, applies the configured log threshold, and falls back to stderr then echo if the primary descriptor fails.
 - **`log_multiline()`** — Accepts one or more strings that may contain embedded newlines, splits them into individual lines, and passes each line to log(). Useful when a helper produces multi-line diagnostic output (for example, the stderr of an external command or a multi-paragraph configuration error) and you want every line to carry the same timestamp, level, and source attribution.
@@ -149,7 +151,7 @@ declare -iA SYSEXITS=(
 readonly SYSEXITS
 ```
 
-**Note**: `EX_OSFILE` (and the associated `DIE_ON_OSFILE` policy toggle) has strictly limited utility for standard runner and orchestration scripts; provisioning and root-level control scripts are out of scope for this library. It is included in the documentation strictly as a formality pending a final decision regarding its disposition, and is subject to removal at any time.
+**Note**: `EX_OSFILE` (and the associated `DIE_ON_OSFILE` policy toggle) has strictly limited utility for standard runner and orchestration scripts; provisioning and root-level control scripts are out of scope for this library. It is included in the documentation strictly for accuracy pending a final decision regarding its disposition, and is subject to removal at any time.
 
 #### Predicate results
 
