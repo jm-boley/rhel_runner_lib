@@ -5,6 +5,15 @@
 [[ -n "${_LIB_CONTAINERS_SOURCED:-}" ]] && return 0
 declare -ir _LIB_CONTAINERS_SOURCED=1
 
+
+# NOTICE: This list MUST be kept up-to-date. Any dependencies not
+# present should be added ASAP as the library is updated.
+declare -a _LIB_CONTAINERS_REQS=(
+    podman
+)
+require "${_LIB_CONTAINERS_REQS[@]}" || exit $?
+unset -a _LIB_CONTAINERS_REQS
+
 verify_image() {
     local -r image_name="${1:?"${RUNNER}:${FUNCNAME[0]}": image_name not given}"
     local -i rc=$((SYSEXITS[SUCCESS]))
