@@ -18,6 +18,10 @@ unset -a _LIB_VALIDATION_REQS
 # variable name containing any other character will fail the
 # test. A variable name beginning with a digit will also fail.
 #
+# Useful when variable names are loaded from an env file or
+# are dynamically constructed (e.g., externally or probe-driven
+# global configuration ensembles) at initialization/source time.
+#
 # Usage: is_valid_varname <name>
 #
 #   name    Variable name to test
