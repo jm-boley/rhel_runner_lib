@@ -54,7 +54,7 @@ The library functions assume the following are available to the process user’s
 - `realpath` (or a compatible implementation; see `NONGLIBC_COREUTILS` / `UNSAFE_COREUTILS`)
 
 ## Feature categories and helpers
-The library is organized into load-ordered companion files under src/. Callers source 0-core.sh first; subsequent files assume it has already established the environment.
+The library is organized into load-ordered companion files under src/. Callers source `0-core.sh` first; subsequent files assume it has already established the environment.
 
 - **Core (0-core.sh)**
   Logging (log, log_multiline), termination (die), dependency checking (require), path validation (validate_path), and zero-disk temporary file descriptors (zerodisk_mkfd, zerodisk_consume, zerodisk_close). Also performs the load-time privilege gate, coreutils flavor probe, and session integrity checks.
