@@ -40,7 +40,7 @@ The normative checklist in `AGENTS.md` (items 1–12) is the current policy. The
 Auditor instructions and review-annotation format support AU-6 (review and analysis) and CM-3 (configuration change control) by making the criteria and the evidence trail versioned and append-only.
 
 ### Working revision deltas
-- \<empty\>
+- [add] Policy-as-code domain and automated generation pipeline recorded as high-priority under-review item.
 
 ## Changelog
 
@@ -82,6 +82,17 @@ Auditor instructions and review-annotation format support AU-6 (review and analy
 
 ## Under review
 The following candidate items are under consideration for addition to the normative checklist or auditor instructions. They are not yet binding.
+
+### Policy-as-code domain and automated generation pipeline (HIGH PRIORITY)
+- Introduce an isolated policy/ domain as the single source of truth for controls and regimen baselines.
+- Machine-readable sources: controls.yaml (NIST/RHEL/STIG control matrix) and versions.yaml (regimen baselines, schema version, changelog).
+- JSON Schema (or equivalent) under policy/schema/ to enforce structure.
+- Jinja2 templates that deterministically render AGENTS.md and a human-readable compliance matrix.
+- Single-entrypoint CLI (render_policy.py) supporting --build, --check, and --attest.
+- GitHub Actions workflow that fails on drift between sources and generated artifacts.
+- CODEOWNERS locking of policy/ and generated files to maintainers.
+- Attestation artifact (control IDs + schema version + render commit) stored under auditing/ or attached to releases.
+- Maps to CM-3, CM-6, AU-6, and FedRAMP documentation review; intended as the long-term replacement for hand-maintained policy documents.
 
 ### Audit-record content and integrity (NIST AU-3, AU-9; STIG SRG-OS-000* audit rules)
 - Require every log line to contain: timestamp (already present), process/agent identity, severity, and a stable event type or function identifier.
