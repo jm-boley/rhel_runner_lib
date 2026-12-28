@@ -40,23 +40,13 @@ The normative checklist in `AGENTS.md` (items 1–12) is the current policy. The
 Auditor instructions and review-annotation format support AU-6 (review and analysis) and CM-3 (configuration change control) by making the criteria and the evidence trail versioned and append-only.
 
 ### Working revision deltas
-- [add] Human review hand-off formalized: humans perform assessment-phase actions only and submit to the agent on watch.
-- [add] Review item IDs (R-YYYYMMDD-NNN) required on every REVIEWS.md annotation.
-- [add] REMEDIATIONS.md introduced as append-only companion for closed items.
-- [modify] Human-readable reports deferred to daily/weekly cadence or on-request; must distinguish open/closed and cross-reference REVIEWS.md with REMEDIATIONS.md.
-- [modify] “Missing report” unusual-activity rule applies only to agent-generated annotations.
-- [modify] Report structure expanded to Passed audits / Open issues / Closed issues with explicit ID citation, before/after snapshots, and disposition-to-REMEDIATIONS.md linkage (AU-6 evidence completeness).
-- [add] FORMATTING.md introduced as the normative reference for all annotation, remediation, and report emission formats. AGENTS.md retains only the procedural control loop and a mandatory pointer; agents must read FORMATTING.md before emitting any artifact.
-- [add] Dual-document scaffolding: procedure stays in AGENTS.md; formatting templates, dispositions, ID formats, and rotation rules move to FORMATTING.md for on-demand consultation.
-- [modify] Report cadence fixed at three-day (or on-request) rather than daily/weekly; open items carry forward across cycles.
-- [modify] Review and remediation dispositions differentiated: residual risk is code-audit only on reviews; needs review is policy-audit only on remediations.
-- [add] Code and policy reports filed as separate files when both appear in the same cycle.
+- \<empty\>
 
 ## Changelog
 
-## [0.1.0] - 2026-12-26
+### [0.1.0] - 2026-12-26
 
-### Added
+#### Added
 - Initial policy document.
 - Placeholder for the current agent policy schema (to be filled).
 - Under-review candidates drawn from RHEL/DISA STIG SRGs, NIST SP 800-53 Rev 5 (AU family), FedRAMP baselines, and DARPA high-assurance practices.
@@ -64,7 +54,7 @@ Auditor instructions and review-annotation format support AU-6 (review and analy
 
 ### [0.1.1] - 2026-12-27
 
-### Added
+#### Added
 - Two-phase audit and remediation procedure (assessment is read-only; update requires explicit administrator approval).
 - Explicit mapping of the assessment/remediation separation to NIST SP 800-53A assessment methods, CM-3, and AU-6.
 - Defined review parameters (commit-scoped audits) and mandatory human-readable report artifact under reviews/.
@@ -72,6 +62,23 @@ Auditor instructions and review-annotation format support AU-6 (review and analy
 - Explicit three-way disposition requirement (satisfied / defect with mitigation / residual risk) on every review annotation.
 - Report Findings section differentiated for code audits versus policy audits.
 - Annual (or on-change) re-validation cadence for policy documents; dual agent + administrator review required for AGENT_POLICY.md updates.
+
+### [0.2.0] - 2026-12-28
+
+#### Added
+- Human review hand-off formalized: humans perform assessment-phase actions only and submit to the agent on watch.
+- Review item IDs (R-YYYYMMDD-NNN) required on every REVIEWS.md annotation.
+- REMEDIATIONS.md introduced as append-only companion for closed items.
+- FORMATTING.md introduced as the normative reference for all annotation, remediation, and report emission formats. AGENTS.md retains only the procedural control loop and a mandatory pointer; agents must read FORMATTING.md before emitting any artifact.
+- Dual-document scaffolding: procedure stays in AGENTS.md; formatting templates, dispositions, ID formats, and rotation rules move to FORMATTING.md for on-demand consultation.
+- Code and policy reports filed as separate files when both appear in the same cycle.
+
+#### Changed
+- [modify] Human-readable reports deferred to daily/weekly cadence or on-request; must distinguish open/closed and cross-reference REVIEWS.md with REMEDIATIONS.md.
+- [modify] “Missing report” unusual-activity rule applies only to agent-generated annotations.
+- [modify] Report structure expanded to Passed audits / Open issues / Closed issues with explicit ID citation, before/after snapshots, and disposition-to-REMEDIATIONS.md linkage (AU-6 evidence completeness).
+- [modify] Report cadence fixed at three-day (or on-request) rather than daily/weekly; open items carry forward across cycles.
+- [modify] Review and remediation dispositions differentiated: residual risk is code-audit only on reviews; needs review is policy-audit only on remediations.
 
 ## Under review
 The following candidate items are under consideration for addition to the normative checklist or auditor instructions. They are not yet binding.
