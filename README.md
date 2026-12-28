@@ -6,10 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE.md)
 ![Shell](https://img.shields.io/badge/Shell-Bash_4.4%2B-blue?logo=gnubash&logoColor=white)
 ![ShellCheck](https://img.shields.io/badge/ShellCheck-passing-brightgreen)
-[![NIST SP 800-53](https://img.shields.io/badge/NIST_SP_800--53-AU%2FAC%2FCM%2FSI%2FSR-blue?logo=nist&logoColor=white)](AGENT_POLICY.md)
-[![DISA STIG](https://img.shields.io/badge/DISA_STIG-RHEL_SRG--OS-red?logo=linux&logoColor=white)](AGENT_POLICY.md)
-[![FedRAMP](https://img.shields.io/badge/FedRAMP-aligned-informational)](AGENT_POLICY.md)
-[![High Assurance](https://img.shields.io/badge/High_Assurance-HACMS_spirit-purple)](AGENT_POLICY.md)
+[![Compliance](https://img.shields.io/badge/Compliance-Agent_Policy-informational)](AGENT_POLICY.md)
 
 > [!WARNING]
 > **Alpha / Active Development:** This repository is currently in early alpha (`v0.1.2`) while core scaffolding, compliance pipelines, and APIs are being established. Interfaces and file layouts are subject to breaking changes without notice.
