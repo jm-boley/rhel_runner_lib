@@ -74,7 +74,7 @@ Additional helpers may be added as companion files. Each file is expected to beg
 
 ### Logging and die()
 
-Library helpers and scaffolding log all events to a reporting file descriptor (`stderr` by default). The `log()` and `log_multiline()` functions described below never terminate the process; only `die()` or an explicit exit after a `DIE_ON_*` test may do so. This separation keeps diagnostic output available even when a runner chooses to continue after a non-fatal condition.
+Library helpers and scaffolding log all events to a reporting file descriptor (`stderr` by default). The `log()` and `log_multiline()` functions described below never terminate the process; only `die()` or an explicit exit after a `DIE_ON_*` test may do so. This separation keeps diagnostic output available even when a runner chooses to continue after a non-fatal condition. The `src/0-core.sh` file may be consulted for detailed, per-function usage and side-effects (if any) details. 
 
 - **`log()`** — Emits a single structured line. Useful for discrete events (a path validation failure, a missing dependency, a container state transition). It normalizes the severity level, applies the configured log threshold, and falls back to stderr then echo if the primary descriptor fails.
 - **`log_multiline()`** — Accepts one or more strings that may contain embedded newlines, splits them into individual lines, and passes each line to log(). Useful when a helper produces multi-line diagnostic output (for example, the stderr of an external command or a multi-paragraph configuration error) and you want every line to carry the same timestamp, level, and source attribution.
@@ -82,7 +82,7 @@ Library helpers and scaffolding log all events to a reporting file descriptor (`
 Callers may adjust two globals before sourcing the library (or immediately after) to control logging behavior:
 
 - **`LOG_LVL_DEFAULT`** — Minimum severity that will be emitted (default INFO). Messages below this threshold are discarded. Recognized values are the same normalized levels used by log() (DEBUG, INFO, WARN, ERROR, FATAL).
-- **`LOG_FD`** — File descriptor to which log lines are written (default 2, stderr). Set this when a runner wants to send structured logs to a dedicated descriptor while leaving stderr free for other output.
+- **`LOG_FD`** — File descriptor to which log lines are written (default 2, stderr). This may be set when a runner wants to send structured logs to a dedicated descriptor while leaving stderr free for other output.
 
 The library also provides (and internally uses) a **`die()`** function for unrecoverable errors, which internally calls `log` and exits with a caller-provided exit code and message. Callers may configure the library's internal `die()` usage policy with the following policy control knobs:
 
@@ -94,7 +94,7 @@ The library also provides (and internally uses) a **`die()`** function for unrec
 - **`DIE_ON_OSERR`** — Die on unrecoverable O/S errors, such as file descriptor exhaustion.
 - **`DIE_ON_OSFILE`** — Die when an expected system or service file is missing.
 
-**Note**: All `DIE_ON_*` flags are set by default. Callers must opt-out if they intend to provide their own recovery paths.
+**Note**: All `DIE_ON_*` flags are "on" by default. Callers must opt-out if they intend to provide their own recovery paths.
 
 ### Exit and return codes
 
@@ -145,9 +145,11 @@ The library provides (and internally uses) a **`require()`** function that safel
 
 ```
 # Verify that python3 and the RabbitMQ server and utilities are callable from the user TTY
-_missing="$(require python3 rabbitmq-server rabbitmqctl rabbitmq-diagnostics rabbitmq-queues)" ||
-  die $((SYSEXITS[UNAVAILABLE])) "${BASH_SOURCE[0]##*/}: required dependencies not found: ${_missing}"
+require python3 rabbitmq-server rabbitmqctl rabbitmq-diagnostics rabbitmq-queues ||
+  die $((SYSEXITS[UNAVAILABLE])) "${BASH_SOURCE[0]##*/}: required dependencies not found; aborting..."
 ```
+
+Missing dependencies are automatically logged via `log()` after the checks are performed; callers are not required to retrieve details over `stderr` for logging.
 
 **Note:** `require()` internally calls `die()` if dependencies are not found. When `DIE_ON_UNAVAILABLE` is turned off--recommended for callers that provide their own fallback paths for missing environment assets--the given call pattern will replicate that behavior when
 pre-flight checks must fast-fail execution at startup.
