@@ -141,7 +141,7 @@ readonly PRED_RCS
 
 ### Requiring dependencies
 
-The library provides (and internally uses) a **`require()`** function that safely probes the environment for the presence of a list of callable dependencies. It is highly recommended that runner scripts incorporate the **`require()`** function into their own pre-flight checks at their earliest convenience. For example:
+The library provides (and internally uses) a **`require()`** function that safely probes the environment for the presence of a list of callable dependencies. It is highly recommended that runner scripts incorporate the `require()` function into their own pre-flight checks at their earliest convenience. For example:
 
 ```
 # Verify that python3 and the RabbitMQ server and utilities are callable from the user TTY
@@ -151,8 +151,7 @@ require python3 rabbitmq-server rabbitmqctl rabbitmq-diagnostics rabbitmq-queues
 
 Missing dependencies are automatically logged via `log()` after the checks are performed; callers are not required to retrieve details over `stderr` for logging.
 
-**Note:** `require()` internally calls `die()` if dependencies are not found. When `DIE_ON_UNAVAILABLE` is turned off--recommended for callers that provide their own fallback paths for missing environment assets--the given call pattern will replicate that behavior when
-pre-flight checks must fast-fail execution at startup.
+**Note:** `require()` internally calls `die()` if dependencies are not found and `DIE_ON_UNAVAILABLE` is "on" (the default). When `DIE_ON_UNAVAILABLE` is turned off—recommended for callers that provide their own fallback paths—the given call pattern will replicate that behavior when pre-flight checks must fast-fail execution at startup but recovery paths are otherwise required.
 
 ## Library policy limitations and guarantees
 
