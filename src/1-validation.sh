@@ -462,6 +462,7 @@ validate_path() {
         return $((SYSEXITS[NOPERM]))
     fi
 
+    # Fail any attempt to validate on a system directory path
     for blocked in "${SYS_FORBIDDEN_DIRS[@]}"; do
         # Normalize defensive invariants in case array entries have trailing slashes
         blocked="${blocked%/}"
