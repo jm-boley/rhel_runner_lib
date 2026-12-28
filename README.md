@@ -54,7 +54,7 @@ The library functions assume the following are available to the process user’s
 - `realpath` (or a compatible implementation; see `NONGLIBC_COREUTILS` / `UNSAFE_COREUTILS`)
 
 ## Library layout and helpers
-The library is organized into load-ordered companion files under src/. Callers source `0-core.sh` first; subsequent files assume it has already established the environment.
+The library is organized into load-ordered companion files under `src/`. Callers source `0-core.sh` first; subsequent files assume it has already established the environment.
 
 - **Core (0-core.sh)**
   Logging (log, log_multiline), termination (die), dependency checking (require), path validation (validate_path), and zero-disk temporary file descriptors (zerodisk_mkfd, zerodisk_consume, zerodisk_close). Also performs the load-time privilege gate, coreutils flavor probe, and session integrity checks.
@@ -69,6 +69,12 @@ The library is organized into load-ordered companion files under src/. Callers s
 Shared patterns for staging, deployment, and revision handling. Used by project-specific runners that need to coordinate repository content with a container data directory (early WIP; subject to change and partial migration to `containers.sh`).
 
 Additional helpers may be added as companion files. Each file is expected to begin with a preamble guard that aborts unless `0-core.sh` has already been sourced.
+
+Agent scaffolding for auditing, reporting and other control artifacts includes:
+- Compliance artifacts located under [`auditing/`](auditing/) ([`REVIEWS.md`](auditing/REVIEWS.md), [`REMEDIATIONS.md`](auditing/REMEDIATIONS.md)).
+- A [`FORMATTING.md`](FORMATTING.md) ruleset for agent-generated compliance artifacts (review annotations, remediations, and human-readable report generation specifications).
+- A versioned policy control matrix in [`AGENT_POLICY.md`](AGENT_POLICY.md).
+- Regimen-compliant procedural control loop instructions in [`AGENTS.md`](AGENTS.md).
 
 ## Usage
 
@@ -286,3 +292,22 @@ reclaimed.  Companion idea: zerodisk_mkfd returns
 store the token separately and later pass it to a recovery helper.
 Both mechanisms add complexity that may exceed the value of the
 problem; revisit only if lost-fd incidents appear in practice.
+
+## License
+
+This project is licensed under the MIT License. See [`LICENSE.md`](LICENSE.md) for the full text.
+
+## Contributing
+
+Contributions are welcome. Please read [`CONTRIBUTORS.md`](CONTRIBUTORS.md) for the contribution process, coding conventions, and review requirements. All changes that affect audit or changelog policy must also be reflected in [`AGENT_POLICY.md`](AGENT_POLICY.md).
+
+## Security
+
+To report a security issue, see [`SECURITY.md`](SECURITY.md).
+
+## Related documents
+
+- [`AGENTS.md`](AGENTS.md) — normative review criteria and auditor instructions
+- [`AGENT_POLICY.md`](AGENT_POLICY.md) — policy matrix and changelog for the control loop
+- [`FORMATTING.md`](FORMATTING.md) — emission formats for annotations, remediations, and reports
+- [`CHANGELOG.md`](CHANGELOG.md) — library change history
