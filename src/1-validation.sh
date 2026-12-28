@@ -20,7 +20,8 @@ unset -a _LIB_VALIDATION_REQS
 #
 # Useful when variable names are loaded from an env file or
 # are dynamically constructed (e.g., externally or probe-driven
-# global configuration ensembles) at initialization/source time.
+# global, tuned configuration ensembles) at initialization/source
+# time.
 #
 # Usage: is_valid_varname <name>
 #
