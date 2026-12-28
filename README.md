@@ -163,7 +163,7 @@ fi
 
 Missing dependencies are automatically logged via `log()` after the checks are performed; callers are not required to retrieve details over `stderr` for logging.
 
-**Note:** `require()` internally calls `die()` if dependencies are not found and `DIE_ON_UNAVAILABLE` is "on" (the default). When `DIE_ON_UNAVAILABLE` is turned off—recommended for callers that provide their own fallback paths—the given call pattern will replicate that behavior when pre-flight checks must fast-fail execution at startup but recovery paths are otherwise required.
+**Note:** `require()` internally calls `die()` if dependencies are not found and `DIE_ON_UNAVAILABLE` is "on" (the default). When `DIE_ON_UNAVAILABLE` is turned off—recommended for callers that provide their own fallback paths—the first call pattern (above) will replicate that behavior when pre-flight checks must fast-fail execution at startup but recovery paths are otherwise required.
 
 ## Library policy limitations and guarantees
 
