@@ -94,7 +94,7 @@ The library also provides (and internally uses) a **`die()`** function for unrec
 - **`DIE_ON_OSERR`** — Die on unrecoverable O/S errors, such as file descriptor exhaustion.
 - **`DIE_ON_OSFILE`** — Die when an expected system or service configuration file is missing.
 
-**Note**: All `DIE_ON_*` flags are "on" by default. Callers must opt-out if they intend to provide their own recovery paths. Also, system or service UNIX sockets (e.g., `/run/systemd/journal/socket`, `/run/openvswitch/db.sock`, etc.) are *always* considered resources; callers should manage `DIE_ON_UNAVAILBLE` (and expect `SYSEXITS[UNAVAILABLE]` return codes) when library functions are used with sockets.
+**Note**: All `DIE_ON_*` flags are "on" by default. Callers must opt-out if they intend to provide their own recovery paths. Also, system and service UNIX sockets (e.g., `/run/systemd/journal/socket`, `/run/openvswitch/db.sock`, etc.) are *always* considered resources; callers should manage `DIE_ON_UNAVAILBLE` (and expect `SYSEXITS[UNAVAILABLE]` return codes) when library functions are used with sockets.
 
 ### Exit and return codes
 
