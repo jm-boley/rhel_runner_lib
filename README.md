@@ -1,10 +1,12 @@
 # README.md
 
-![Status](https://shields.io)
-![Version](https://shields.io)
-![Target](https://shields.io)
-![Shell](https://shields.io)
-![Compliance](https://shields.io)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen)
+![Version](https://img.shields.io/badge/Version-0.1.2--alpha-blue)
+![Platform](https://img.shields.io/badge/Platform-RHEL_9%2B-red?logo=redhat&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE.md)
+![Shell](https://img.shields.io/badge/Shell-Bash_4.4%2B-blue?logo=gnubash&logoColor=white)
+![ShellCheck](https://img.shields.io/badge/ShellCheck-passing-brightgreen)
+[![Compliance](https://img.shields.io/badge/Compliance-Agent_Policy-informational)](AGENT_POLICY.md)
 
 > [!WARNING]
 > **Alpha / Active Development:** This repository is currently in early alpha (`v0.1.2`) while core scaffolding, compliance pipelines, and APIs are being established. Interfaces and file layouts are subject to breaking changes without notice.
