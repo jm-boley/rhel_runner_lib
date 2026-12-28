@@ -49,6 +49,10 @@ The library functions assume the following are available to the process user’s
 - GNU coreutils
 - `realpath` (or a compatible implementation; see `NONGLIBC_COREUTILS` / `UNSAFE_COREUTILS`)
 
+## Feature categories and helpers
+
+- <forthcoming>
+
 ## Usage
 
 ### Conventions
@@ -63,7 +67,7 @@ Exit and return codes
 Helpers that answer a yes/no question use a distinct contract:
 - 0 passed / true
 - 1 failed / false
-- 2 indeterminate (external state prevented evaluation; not a
+- 3 indeterminate (external state prevented evaluation; not a
     policy violation)
 
 These values are exposed as the readonly associative array PRED_RCS.
