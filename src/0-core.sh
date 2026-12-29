@@ -120,9 +120,9 @@ declare -iA PRED_RCS=(
 readonly PRED_RCS
 
 # Logging
-readonly LOG_LVL_DEFAULT=${LOG_DEFAULT_LVL:-INFO}
-if ! [[ "${LOG_LVL_DEFAULT}" =~ ^(DEBUG|INFO|WARN|ERROR)$ ]]; then
-    printf 'illegal LOG_DEFAULT_LVL value %q\n' "${LOG_LVL_DEFAULT}" >&2
+readonly LOG_LVL=${LOG_LVL:-INFO}
+if ! [[ "${LOG_LVL}" =~ ^(DEBUG|INFO|WARN|ERROR)$ ]]; then
+    printf 'illegal LOG_LVL value %q\n' "${LOG_LVL}" >&2
     exit $((SYSEXITS[CONFIG]))
 fi
 declare _LOG_FD=${LOG_FD:-2}
@@ -392,7 +392,7 @@ _log__send() {
 #             non-empty.
 #
 # Behavior:
-#   - Messages below LOG_LVL_DEFAULT are discarded.
+#   - Messages below LOG_LVL are discarded.
 #   - The write is performed by _log__send.  On primary-fd failure the
 #     message is retried on stderr (and finally via echo).
 #   - Usage errors honor DIE_ON_USAGE; I/O errors from the sender honor
@@ -404,8 +404,7 @@ _log__send() {
 #   (may exit)             on FATAL or when a DIE_ON_* flag forces exit
 #
 # Globals read:
-#   LOG_LVL_DEFAULT, LOG_FD, _LOG_RANKS, DIE_ON_USAGE, DIE_ON_IOERR,
-#   SYSEXITS
+#   LOG_LVL, LOG_FD, _LOG_RANKS, DIE_ON_USAGE, DIE_ON_IOERR, SYSEXITS
 #
 # Notes:
 #   Internal helper _log__send uses ${var:?} so argument errors abort
@@ -457,7 +456,7 @@ log() {
 
     # Filter on default log level
     local -i rank=${_LOG_RANKS[${level}]:--1}
-    local -i min=${_LOG_RANKS[${LOG_LVL_DEFAULT}]:-1}
+    local -i min=${_LOG_RANKS[${LOG_LVL}]:-1}
     ((rank < min)) && return $((SYSEXITS[SUCCESS]))
 
     _log__send "${level}" "$*" $((LOG_FD)) || {
