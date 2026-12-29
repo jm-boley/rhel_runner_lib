@@ -5,6 +5,14 @@
 [[ -n "${_LIB_RUNNER_SOURCED:-}" ]] && return 0
 declare -ir _LIB_RUNNER_SOURCED=1
 
+# NOTICE: This list MUST be kept up-to-date. Any dependencies not
+# present should be added ASAP as the library is updated.
+declare -a _LIB_RUNNER_REQS=(
+    jq
+)
+require "${_LIB_RUNNER_REQS[@]}" || exit $?
+unset -a _LIB_RUNNER_REQS
+
 # ----------------------- Runner helper functions ------------------------ #
 
 # Takes a JSON payload over stdin and retrieves its contents using the
