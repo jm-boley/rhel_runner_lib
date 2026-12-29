@@ -1,9 +1,44 @@
 # shellcheck shell=bash
-# 1-validation.sh
-
 [[ -z "${_LIB_CORE_SOURCED:-}" ]] && return 70
 [[ -n "${_LIB_VALIDATION_SOURCED:-}" ]] && return 0
 declare -ir _LIB_VALIDATION_SOURCED=1
+
+# -----------------------------------------------------------------------------
+# 1-validation.sh - Path, name, and declarative-payload validation helpers.
+#
+# Provides functions that validate variable names, array types, filesystem
+# paths, and JSON payloads against caller-supplied schemas. All helpers
+# assume the core library has already been sourced and that the session
+# integrity gates have passed.
+#
+# Load-time contract
+# ------------------
+# This file must be sourced after 0-core.sh. It aborts with EX_SOFTWARE if
+# _LIB_CORE_SOURCED is unset. On successful load it sets
+# _LIB_VALIDATION_SOURCED and probes for the following external
+# dependency:
+#
+#   jq
+#
+# A missing dependency aborts with EX_UNAVAILABLE.
+#
+# Public functions
+# ----------------
+#   is_valid_varname        Test whether a string is a legal Bash identifier.
+#   names_array             Test whether a variable names an array of a
+#                           given type (with optional set/readonly checks).
+#   has_control_characters  Test whether a string contains control characters
+#                           (CR/LF allowed).
+#   validate_path           Canonicalize and validate a filesystem path
+#                           against protected-directory and $HOME constraints.
+#   validate_json_shape     Validate a JSON payload (stdin) against a
+#                           declarative schema of structural and field filters.
+#
+# Interactive use is unsupported. See the individual function docboxes for
+# usage, return codes, and residual risks.
+#
+# Author: Joshua Boley (jm.boley.se@gmail.com)
+# -----------------------------------------------------------------------------
 
 # NOTICE: This list MUST be kept up-to-date. Any dependencies not
 # present should be added ASAP as the library is updated.
