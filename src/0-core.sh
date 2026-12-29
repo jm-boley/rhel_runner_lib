@@ -1,17 +1,71 @@
 # shellcheck shell=bash
-# 0-core.sh
-
 [[ -n "${_LIB_CORE_SOURCED:-}" ]] && return 0
 declare -ir _LIB_CORE_SOURCED=1
 
-# ----------------- Library core implementation provider ----------------
+# -----------------------------------------------------------------------------
+# 0-core.sh - Core library implementation provider.
 #
-# Core library code for automated orchestration and runner scripts.
-# Provides logging, termination, path validation, dependency checking,
-# and related primitives used by non-interactive runners.
+# Provides the foundational primitives used by non-interactive runners:
+# logging, termination, path validation, dependency checking, zero-disk
+# temporary file descriptors, and the load-time session integrity gates.
+#
+# Load-time contract
+# ------------------
+# This file must be sourced first. It sets _LIB_CORE_SOURCED and then
+# performs the following checks before any function definitions are
+# executed. Failure of any check exits immediately with a documented
+# sysexits.h code:
+#
+#   - Privilege gate (EUID / id -u / SUDO_*). Root is rejected
+#     (EX_NOPERM). (NIST AC-6; DISA SRG-OS least-privilege rules)
+#   - Session integrity. Required environment variables must be present
+#     and non-empty. At minimum the library requires HOME, PATH, and TERM;
+#     additional variables may be checked by the source. A missing or
+#     empty variable is treated as a degraded TTY and aborts with
+#     EX_SOFTWARE. (NIST AU-2, CM-6, SI-7)
+#   - Shell-option contract (set -u and set -o pipefail already enabled).
+#     (NIST CM-6, SI-11)
+#   - POSIX / bash built-ins probe. A minimal bash that has omitted
+#     required built-ins is rejected. (NIST CM-6, SI-7)
+#   - External utilities probe via require() (realpath, mktemp, timeout,
+#     whoami, grep, dirname). Missing utility aborts with EX_UNAVAILABLE.
+#     (NIST AU-2, CM-6)
+#   - Coreutils flavor probe. Sets the readonly flag NONGLIBC_COREUTILS
+#     when a non-GNU implementation is detected.
+#     (NIST CM-6, SI-7; residual risk explicitly documented)
+#
+# Termination policy
+# ------------------
+# DIE_ON_* flags (DIE_ON_USAGE, DIE_ON_CONFIG, DIE_ON_IOERR,
+# DIE_ON_UNAVAILABLE, DIE_ON_OSERR, DIE_ON_OSFILE, DIE_ON_SOFTWARE)
+# default to enabled. Detailed documentation of exit policy controls
+# is provided in README.md. When a flag is set, the corresponding error
+# class calls die(); when clear, the function returns the matching
+# SYSEXITS code. log() and log_multiline() never exit. Only die() or an
+# explicit exit after a DIE_ON_* test may terminate the process.
+# (NIST AU-5, SI-11)
+#
+# Public globals
+# --------------
+# Callers may set the following before or immediately after sourcing to
+# control logging behavior:
+#
+#   LOG_LVL   Minimum severity that will be emitted (default INFO).
+#             Recognized values: DEBUG, INFO, WARN, ERROR, FATAL.
+#   LOG_FD    File descriptor to which log lines are written (default 2).
+#
+# Exit codes
+# ----------
+# All error paths use sysexits.h codes in the range 64–78 (exposed as
+# EX_* symbols). The complete mapping is documented in README.md.
+# Predicate helpers use a separate contract (PRED_RCS: 0/1/3).
+#
+# Subsequent library files must test for _LIB_CORE_SOURCED and abort if
+# it is unset. Interactive use and PTY sessions are unsupported.
+# (NIST CM-6, AU-12)
 #
 # Author: Joshua Boley (jm.boley.se@gmail.com)
-# ------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 
 declare _fatal_diag_template
 _fatal_diag_template="${BASH_SOURCE[0]##*/}: FATAL: degraded TTY session; %s failed during session integrity diagnostics"
