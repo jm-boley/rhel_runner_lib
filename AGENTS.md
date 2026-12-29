@@ -11,7 +11,7 @@ SysGov-aligned requirements.
 
 ### 1. Exit-code Contract
 - All error paths use sysexits.h codes (64–78) exposed via SYSEXITS.
-- Predicate helpers use only PRED_RCS (0/1/2).
+- Predicate helpers use only PRED_RCS (0/1/3).
 - No bare exit 1 or undocumented numeric codes.
 - EX_OSERR, EX_IOERR, EX_NOPERM and EX_SOFTWARE are used in predicates for auditability of failure modes.
 - EX_USAGE and EX_CONFIG are used in predicates for API contract violations for auditability of regressed user code.
