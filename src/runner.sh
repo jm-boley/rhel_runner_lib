@@ -15,20 +15,46 @@ unset -a _LIB_RUNNER_REQS
 
 # ----------------------- Runner helper functions ------------------------ #
 
-# Takes a JSON payload over stdin and retrieves its contents using the
-# filters in the given retrieval_filters associative array. The given
-# retrieved associative array is populated with the results, with the
-# processed field names as keys.
+# -----------------------------------------------------------------------------
+# retrieve_json_configs - Extract fields from a JSON payload using caller filters.
 #
-# Filters are not checked for correctness, but are assumed to have been
-# validated before use here. Note that field keys in retrieval_filters
-# are preemptively screened for uniqueness.
+# Usage:
+#   retrieve_json_configs RETRIEVAL_FILTERS RETRIEVED < JSON_PAYLOAD
 #
-# Positional args:
-#   $1  retrieval_filters   Associative array keyed by field name containing jq
-#                           filters
-#   $2  retrieved           Associative array keyed by field name to hold retrieved
-#                           objects/data fields
+# Arguments:
+#   RETRIEVAL_FILTERS   Name of a readonly associative array whose keys are
+#                       field names and whose values are jq filters.
+#   RETRIEVED           Name of an associative array that will be populated
+#                       with the extracted values (keyed by field name).
+#
+# Behavior:
+#   - Both arguments must be legal Bash variable names that refer to
+#     associative arrays. RETRIEVAL_FILTERS must also be set and readonly.
+#   - The JSON payload is read from stdin.
+#   - Filters are not validated for syntactic correctness; the caller is
+#     expected to have verified them beforehand.
+#   - Special stand-in keys "object" and "array" are screened for
+#     uniqueness and mutual exclusion. Multiple occurrences of either, or
+#     the presence of both, is a data error.
+#   - Each filter is applied to the payload; successful results are stored
+#     in the RETRIEVED array under the corresponding field name.
+#   - All failure paths honor the corresponding DIE_ON_* flag.
+#
+# Returns:
+#   0                       Extraction completed.
+#   SYSEXITS[USAGE]         Missing arguments, illegal variable names, or
+#                           arguments that do not name associative arrays.
+#   SYSEXITS[IOERR]         Failed to read stdin.
+#   SYSEXITS[DATAERR]       Conflicting or duplicate stand-in keys.
+#   (may exit via die() when the matching DIE_ON_* flag is set)
+#
+# Globals read:
+#   DIE_ON_USAGE, DIE_ON_IOERR, DIE_ON_CONFIG, SYSEXITS
+#
+# Notes:
+#   The function does not clear the RETRIEVED array before writing. Callers
+#   that need a clean result should unset or redeclare it first.
+# -----------------------------------------------------------------------------
 retrieve_json_configs() {
     local -r retrieval_filters="${1:-}"
     local -r retrieved="${2:-}"
