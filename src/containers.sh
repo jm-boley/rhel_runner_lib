@@ -1,10 +1,39 @@
 # shellcheck shell=bash
-# containers.sh
-
 [[ -z "${_LIB_CORE_SOURCED:-}" ]] && return 70
 [[ -n "${_LIB_CONTAINERS_SOURCED:-}" ]] && return 0
 declare -ir _LIB_CONTAINERS_SOURCED=1
 
+# -----------------------------------------------------------------------------
+# containers.sh - Container inspection and lifecycle helpers.
+#
+# Provides functions that query container images, poll container readiness,
+# and start (or create) a container. All helpers assume the core library
+# has already been sourced and that the session integrity gates have passed.
+#
+# Load-time contract
+# ------------------
+# This file must be sourced after 0-core.sh. It aborts with EX_SOFTWARE if
+# _LIB_CORE_SOURCED is unset. On successful load it sets
+# _LIB_CONTAINERS_SOURCED and probes for the following external
+# dependency:
+#
+#   podman
+#
+# A missing dependency aborts with EX_UNAVAILABLE.
+#
+# Public functions
+# ----------------
+#   verify_image      Test whether a container image exists in local storage.
+#   verify_container  Poll until a container is running (and healthy if a
+#                     healthcheck is defined).
+#   start_container   Create or start the configured container and wait
+#                     until it is ready.
+#
+# Interactive use is unsupported. See the individual function docboxes for
+# usage, return codes, and residual risks.
+#
+# Author: Joshua Boley (jm.boley.se@gmail.com)
+# -----------------------------------------------------------------------------
 
 # NOTICE: This list MUST be kept up-to-date. Any dependencies not
 # present should be added ASAP as the library is updated.
