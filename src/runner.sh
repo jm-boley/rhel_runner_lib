@@ -42,8 +42,6 @@ declare -a _LIB_RUNNER_REQS=(
 require "${_LIB_RUNNER_REQS[@]}" || exit $?
 unset -a _LIB_RUNNER_REQS
 
-# ----------------------- Runner helper functions ------------------------ #
-
 # -----------------------------------------------------------------------------
 # retrieve_json_configs - Extract fields from a JSON payload using caller filters.
 #
