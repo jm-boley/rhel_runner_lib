@@ -14,6 +14,34 @@ declare -a _LIB_CONTAINERS_REQS=(
 require "${_LIB_CONTAINERS_REQS[@]}" || exit $?
 unset -a _LIB_CONTAINERS_REQS
 
+# -----------------------------------------------------------------------------
+# verify_image - Test whether a container image exists in local storage.
+#
+# Usage:
+#   verify_image IMAGE_NAME
+#
+# Arguments:
+#   IMAGE_NAME        Name (or name:tag) of the image to query.
+#
+# Behavior:
+#   - Invokes `podman image exists`.
+#   - Exit status 0 from podman is success.
+#   - Exit status 1 is mapped to EX_CONFIG (image not found) and logged.
+#   - Any other non-zero status is treated as an unexpected podman failure
+#     and calls die() with EX_SOFTWARE.
+#
+# Returns:
+#   0                       Image exists in local storage.
+#   SYSEXITS[CONFIG]        Image not found.
+#   (exits via die() with SYSEXITS[SOFTWARE] on unexpected podman failure)
+#
+# Globals read:
+#   SYSEXITS
+#
+# Notes:
+#   `podman image exists` produces no stdout or stderr on the success or
+#   "not found" paths. The function relies solely on the exit status.
+# -----------------------------------------------------------------------------
 verify_image() {
     local -r image_name="${1:?"${RUNNER}:${FUNCNAME[0]}": image_name not given}"
     local -i rc=$((SYSEXITS[SUCCESS]))
@@ -32,6 +60,48 @@ verify_image() {
     esac
 }
 
+# -----------------------------------------------------------------------------
+# verify_container - Poll until a container is running (and healthy if defined).
+#
+# Usage:
+#   verify_container [--tries N] [--sleep SECONDS] [--] CONTAINER_NAME
+#
+# Options:
+#   --tries N         Maximum number of poll attempts (default 3). Must be a
+#                     positive integer.
+#   --sleep SECONDS   Seconds to wait between attempts (default 1). Must be a
+#                     positive integer.
+#   --                End of options.
+#
+# Arguments:
+#   CONTAINER_NAME    Name of the container to inspect.
+#
+# Behavior:
+#   - First attempts to read .State.Health.Status via podman inspect.
+#   - healthy  -> success.
+#   - unhealthy -> success with a WARN log (container is running).
+#   - starting / other -> continue polling.
+#   - none or empty -> fall back to .State.Running and continue polling.
+#   - When the healthcheck path is abandoned, success is defined as
+#     .State.Running == true.
+#   - Unrecognized options or non-integer values for --tries / --sleep call
+#     die() with EX_USAGE.
+#   - On timeout the function logs an error and returns 1.
+#
+# Returns:
+#   0                       Container is running (and healthy, if a
+#                           healthcheck is defined).
+#   1                       Timed out waiting for the container.
+#   (exits via die() with SYSEXITS[USAGE] on invalid options)
+#
+# Globals read:
+#   SYSEXITS
+#
+# Notes:
+#   The function treats an unhealthy but running container as success so
+#   that callers can decide how to handle the degraded state. It does not
+#   itself restart or stop the container.
+# -----------------------------------------------------------------------------
 verify_container() {
     local -i tries=3
     local -i sleep_duration=1
@@ -109,6 +179,44 @@ verify_container() {
     return 1
 }
 
+# -----------------------------------------------------------------------------
+# start_container - Create or start the Minecraft container and wait until ready.
+#
+# Usage:
+#   start_container
+#
+# Behavior:
+#   - If the container named by the global MC does not exist:
+#       * Builds a `podman run -d` command that includes
+#         --userns=keep-id, --restart unless-stopped, EULA=TRUE,
+#         every key/value pair from the LAUNCH_CFG associative array,
+#         and a volume mount of DATA to /data:Z.
+#       * On failure, captures stderr and calls die() with EX_SOFTWARE.
+#       * Sets a longer poll window (90 tries × 10 s) and disables log
+#         tailing for the first start.
+#   - If the container already exists, issues `podman start`.
+#   - Starts `podman logs -f` in the background (with --tail when
+#     appropriate) so the caller can see startup output.
+#   - Installs an INT/TERM trap that kills and reaps the log follower.
+#   - Calls verify_container (with the extended tries/sleep values on a
+#     fresh start) and waits for it to report success.
+#   - On success logs an INFO message and cleans up the log follower.
+#   - On timeout logs a WARN and returns 1 after cleanup.
+#
+# Returns:
+#   0                       Container is running (and healthy if defined).
+#   1                       Timed out waiting for the container.
+#   (exits via die() with SYSEXITS[SOFTWARE] if podman run fails)
+#
+# Globals read:
+#   MC, IMAGE, DATA, LAUNCH_CFG, SYSEXITS
+#
+# Notes:
+#   The function assumes the caller has already validated that the image
+#   exists (see verify_image) and that the DATA directory is usable.
+#   It does not itself stop a running container; that responsibility
+#   belongs to the caller.
+# -----------------------------------------------------------------------------
 start_container() {
     local -i tail=50
     local -i tries=0
