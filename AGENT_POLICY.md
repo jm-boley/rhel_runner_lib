@@ -41,6 +41,8 @@ Auditor instructions and review-annotation format support AU-6 (review and analy
 
 ### Working revision deltas
 - [add] Policy-as-code domain and automated generation pipeline recorded as high-priority under-review item.
+- [add] Session-start attestation that AGENTS.md and FORMATTING.md have been read/re-read; proceeding without it is unusual activity.
+- [add] Explicit clarification requirement for ambiguous administrator requests and mandatory planned-action restatement + confirmation before the update stage.
 
 ## Changelog
 

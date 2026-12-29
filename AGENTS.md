@@ -101,6 +101,10 @@ SysGov-aligned requirements.
 
 Process and staging controls that separate assessment from maintenance. These rules are binding for all agents.
 
+At the beginning of every new session an agent must confirm to the administrator, before any assessment or other work:  
+“AGENTS.md and FORMATTING.md have been read/re-read in full for this session. Ready for assessment only.”  
+Proceeding without this confirmation is treated as unusual activity (process-bypass).
+
 ### Checklist
 - Assessment stage is read-only with respect to live source files under `src/`.
 - All review annotations are written to `auditing/REVIEWS.md` before any live source is modified.
@@ -113,6 +117,9 @@ Process and staging controls that separate assessment from maintenance. These ru
 - An agent must not infer approval; approval must be stated by the administrator.
 - The modifying agent must not remove the `.tmp` backup until the administrator has confirmed that the applied changes are accepted.
 - Any bulk rewrite of `auditing/REVIEWS.md`, `auditing/REMEDIATIONS.md` or `CHANGELOG.md` is a procedural exception and must be noted as such.
+- When an administrator request is ambiguous with respect to scope, files, changes, or whether approval for the update stage has been given, the agent must request clarification and must not proceed.
+- Before beginning the update/maintenance stage the agent must restate the planned actions (files in scope, specific changes, review-item IDs that will be closed, whether a `.tmp` lock will be taken) and obtain explicit administrator confirmation of that restatement.
+- An agent must not infer either the meaning of an ambiguous request or approval to proceed.
 
 ### Procedure Summary
 1. **Assessment**  
