@@ -43,6 +43,7 @@ Auditor instructions and review-annotation format support AU-6 (review and analy
 - [add] Policy-as-code domain and automated generation pipeline recorded as high-priority under-review item.
 - [add] Session-start attestation that AGENTS.md and FORMATTING.md have been read/re-read; proceeding without it is unusual activity.
 - [add] Explicit clarification requirement for ambiguous administrator requests and mandatory planned-action restatement + confirmation before the update stage.
+- [add] Clarified intent and role of .tmp/ backups; temporary, non-persistent locks that should never be admitted to the repository.
 
 ## Changelog
 
