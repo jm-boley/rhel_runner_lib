@@ -137,3 +137,29 @@ Changelog updates are performed only after a finalized version of the code under
 ### Changed
 - require() now screens dependency names and treats zero arguments as a usage error by default (--allow-empty opt-in).
 ```
+
+
+## Interactions logging formatting
+
+Normative format for entries written to the interactions log under `logs/`.
+
+- Log location: `logs/interactions.log` (active file). Rotation follows the same rules as `auditing/REVIEWS.md` (1 MiB threshold, retain 5 compressed archives).
+- Identity field: `(<agent_id>:<admin_id/agent_id>)` where both values are taken from authenticated runtime/session context.
+- Event types (separate events):
+  - Request summary
+  - Action taken
+- Required fields on every entry (RHEL-aligned, `LC_ALL=C` stable):
+  - timestamp (ISO-8601 with timezone)
+  - identity pair
+  - event type (`request` or `action`)
+  - brief description (redacted)
+- Redaction: secrets, tokens, and credentials must be replaced with a stable placeholder (e.g. `[REDACTED]`) before the entry is written.
+- Example request:
+  ```
+  2026-12-28T23:17:00-0600 (<agent_id>:<admin_id>) request: approve addition of interactions-logging section to AGENTS.md
+  ```
+- Example action:
+  ```
+  2026-12-28T23:18:12-0600 (<agent_id>:<admin_id>) action: opened PR #5 adding Agent interactions logging section
+  ```
+- Append-only; do not rewrite earlier entries. Bulk rewrite is a procedural exception that must be noted.

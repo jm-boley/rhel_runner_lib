@@ -213,3 +213,24 @@ Formatting of annotations, remediations, and human-readable reports is defined i
 - `AGENTS.md` and `AGENT_POLICY.md` are re-validated at least annually, or whenever either document is changed.
 - Any update to `AGENT_POLICY.md` (including control-matrix or “under review” changes) must be reviewed by both an agent and the project administrator against the regimens and control IDs touched by the revision before the update is accepted.
 - Consult FORMATTING.md for AGENT_POLICY.md update requirements.
+## Agent interactions logging
+
+Process controls that produce an auditable record of instructions and the actions taken in response. These rules are binding for all agents.
+
+- Interaction types that must be logged:
+  - agent-administrator (instructions, approvals, clarifications, or other directives issued by the administrator to any agent)
+  - agent-to-agent (instructions issued by any agent, including the agent on watch, to another agent)
+- Triggers:
+  - Request: an inbound instruction, approval, clarification, or other directive.
+  - Action: any subsequent tool call, file write, branch/PR operation, or other side-effect performed as a result of a request.
+  Each request and each action is recorded as a separate event.
+- Identity: the emitting agent’s runtime identity supplies `<agent_id>`. The counterpart (`<admin_id>` or `<agent_id>`) is taken from the authenticated session context, not free-form text. Spoofing of either identity is a defect.
+- Sensitivity: all secrets, tokens, or credentials must be redacted from every log entry before it is written.
+- Update and rotation: interactions logs are append-only and follow the same update procedure and rotation rules defined for `auditing/REVIEWS.md` and `auditing/REMEDIATIONS.md` (see FORMATTING.md).
+- Logging-path failure (provisional hybrid protocol, under ongoing review):
+  - Request-summary events: best-effort. On failure, fall back to stderr (or a workspace-local fallback) and continue.
+  - Action events that mutate repository state: hard stop. Refuse the action and exit with a documented sysexits code unless the administrator has explicitly waived logging for that session.
+  - Failure of the log path is itself reported to stderr and treated as unusual activity.
+- Unusual activity (AU-6) additionally includes: any agent (including the agent on watch) that issues an instruction, or any agent that acts on an instruction, without a corresponding interactions-log entry.
+
+Formatting of interactions-log entries is defined in FORMATTING.md. Read that file before emitting any interactions-log artifact.

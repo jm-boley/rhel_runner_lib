@@ -44,6 +44,13 @@ Auditor instructions and review-annotation format support AU-6 (review and analy
 - [add] Session-start attestation that AGENTS.md and FORMATTING.md have been read/re-read; proceeding without it is unusual activity.
 - [add] Explicit clarification requirement for ambiguous administrator requests and mandatory planned-action restatement + confirmation before the update stage.
 - [add] Clarified intent and role of .tmp/ backups; temporary, non-persistent locks that should never be admitted to the repository.
+- [add] Agent interactions logging: normative requirement to log agent-administrator and agent-to-agent instructions (including those issued by the agent on watch) and the actions taken in response.
+- [add] Interactions-log triggers defined as separate request-summary and action-taken events.
+- [add] Identity pair (`<agent_id>:<admin_id/agent_id>`) taken from authenticated runtime/session context; spoofing is a defect.
+- [add] Mandatory redaction of secrets, tokens, and credentials from all interactions-log entries.
+- [add] Interactions-log update and rotation procedures identical to those for REVIEWS.md / REMEDIATIONS.md; format rules live in FORMATTING.md.
+- [add] Provisional hybrid logging-path failure protocol (best-effort for request summaries; hard stop for repository-mutating actions unless waived). Under ongoing review and may be revised.
+- [add] Unusual-activity definition expanded to include any agent-issued instruction (including from the agent on watch) or any action taken without a corresponding interactions-log entry.
 
 ## Changelog
 
