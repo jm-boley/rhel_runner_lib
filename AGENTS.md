@@ -140,6 +140,7 @@ Any modification of a source code file under `src/` must begin with a temporary,
 - Only one agent may hold the lock. If a backup already exists, do not proceed; report the conflict.
 - The modifying agent must not remove the backup until the project administrator has reviewed and accepted the changes.
 - After acceptance, the administrator (or an agent acting under explicit instruction) may remove the backup.
+- The `.tmp/` backup is a temporary, non-persistent lock. It must never be committed, staged for a pull request, or otherwise land in the repository. After the administrator confirms acceptance of the applied changes, the lock is removed from the workspace and is not retained in version control.
 
 ### Multi-agent Note
 A backup is both a recovery point and a lock. Agents must treat an existing backup as exclusive ownership by another agent or by a pending human review.
