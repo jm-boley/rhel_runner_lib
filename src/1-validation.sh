@@ -13,27 +13,37 @@ declare -a _LIB_VALIDATION_REQS=(
 require "${_LIB_VALIDATION_REQS[@]}" || exit $?
 unset -a _LIB_VALIDATION_REQS
 
-# Tests whether the given variable name is valid. A valid bash
-# variable contains only alphanumerics and underscores; a
-# variable name containing any other character will fail the
-# test. A variable name beginning with a digit will also fail.
+# -----------------------------------------------------------------------------
+# is_valid_varname - Test whether a string is a legal Bash variable name.
 #
-# Useful when variable names are loaded from an env file or
-# are dynamically constructed (e.g., externally or probe-driven
-# global, tuned configuration ensembles) at initialization/source
-# time.
+# Usage:
+#   is_valid_varname NAME
 #
-# Usage: is_valid_varname <name>
+# Arguments:
+#   NAME              Candidate variable name. Must be non-empty.
 #
-#   name    Variable name to test
+# Behavior:
+#   - A name is valid only if it matches ^[a-zA-Z_][a-zA-Z0-9_]*$
+#     (starts with a letter or underscore, followed by letters, digits,
+#     or underscores).
+#   - Empty input is a usage error.
+#   - When DIE_ON_USAGE is set the function calls die(); otherwise it
+#     returns SYSEXITS[USAGE].
 #
 # Returns:
-#   PASSED (0)      Variable name is valid
-#   FAILED (1)      Variable name is invalid
-#   EX_USAGE (64)   Variable name not given
+#   PRED_RCS[PASSED] (0)   Name is a legal Bash identifier.
+#   PRED_RCS[FAILED] (1)   Name contains illegal characters or starts
+#                          with a digit.
+#   SYSEXITS[USAGE]        Name not given (may exit via die()).
 #
-# If DIE_ON_USAGE is set, the function calls die() instead of
-# returning.
+# Globals read:
+#   DIE_ON_USAGE, SYSEXITS
+#
+# Notes:
+#   Intended for use when variable names are loaded from an env file or
+#   constructed dynamically at source time. Does not check whether the
+#   variable is currently set.
+# -----------------------------------------------------------------------------
 is_valid_varname() {
     local -r name="${1:-}"
 
@@ -48,53 +58,47 @@ is_valid_varname() {
     [[ "${name}" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]]
 }
 
-# Tests whether the given variable name refers to (or "names")
-# an array of the specified type. Arrays may also be tested to
-# determine if they are readonly or set.
+# -----------------------------------------------------------------------------
+# names_array - Test whether a variable names an array of a given type.
 #
-# Accepted types:
-#   index   Indexed arrays
-#   assoc   Associative arrays
-#   any     Either
+# Usage:
+#   names_array [--is-set] [--readonly] [--] TYPE VAR_NAME
 #
-# For special cases where it is only important to know that the
-# variable name is *an* array (of either type), 'any' may be
-# used. For example, if a caller only wants to know if an array
-# has a set value (agnostic of its type), 'any' may be combined
-# with the '--is-set' flag for that purpose; if the caller's
-# pupose is to test that an array is readonly the same may be
-# done using the '--readonly' flag instead (or both flags may
-# be combined to test for a set, readonly array of any type).
+# Options:
+#   --is-set      Fail if the array is unset.
+#   --readonly    Fail if the array is not readonly.
+#   --            End of options.
 #
-# Usage: names_array [--is-set] [--readonly] [--] <type> <var_name>
-#
-#   --is-set    Optional. Tests if the array is set; the test
-#               fails if unset
-#   --readonly  Optional. Tests if the array is readonly; the
-#               test fails if it is not
-#   type        Type of the array [index|assoc|any]
-#   var_name    Name of the variable to test (
-#
-# Returns:
-#   PASSED (0)      If the variable names an array of the type
-#                   specified and meets the optional conditions,
-#                   if any
-#   FAILED (1)      If the variable does not name an array of
-#                   the specified test or fails any of the
-#                   optional conditions, if given
-#   EX_USAGE (64)   If positional arguments are missing or
-#                   empty, or if an unrecognized optional
-#                   is given
+# Arguments:
+#   TYPE          One of: index, assoc, any.
+#   VAR_NAME      Name of the variable to examine.
 #
 # Behavior:
-#   - If DIE_ON_USAGE is set, the function calls die() instead
-#     of returning EX_USAGE.
+#   - index  requires the 'a' attribute (indexed array).
+#   - assoc  requires the 'A' attribute (associative array).
+#   - any    accepts either 'a' or 'A'.
+#   - --is-set and --readonly may be combined.
+#   - When --is-set is requested the function locally relaxes nounset
+#     (set +u) for the nameref test and restores it immediately afterward.
+#   - Missing or empty positional arguments, unrecognized options, or an
+#     invalid TYPE are usage errors.
+#   - When DIE_ON_USAGE is set the function calls die(); otherwise it
+#     returns SYSEXITS[USAGE].
+#
+# Returns:
+#   PRED_RCS[PASSED] (0)   Variable names an array of the requested type
+#                          and satisfies any optional conditions.
+#   PRED_RCS[FAILED] (1)   Variable does not name such an array or fails
+#                          an optional condition.
+#   SYSEXITS[USAGE]        Invalid arguments or option (may exit via die()).
+#
+# Globals read:
+#   DIE_ON_USAGE, SYSEXITS, PRED_RCS
 #
 # Notes:
-#   - Unsets nounset (-u) to safely test if the array is set
-#     when the --is-set test is requested. Immediately
-#     restores
-#
+#   The --is-set test is the only path that relaxes nounset. All other
+#   paths assume the caller has already enabled set -u.
+# -----------------------------------------------------------------------------
 names_array() {
     local -i fail_unset=0
     local -i fail_not_readonly=0
@@ -197,7 +201,32 @@ names_array() {
     return $((PRED_RCS[PASSED]))
 }
 
-# Tests string for control characters. Passes CR and LF codes.
+# -----------------------------------------------------------------------------
+# has_control_characters - Test whether a string contains control characters.
+#
+# Usage:
+#   has_control_characters DATA
+#
+# Arguments:
+#   DATA              String to examine. Empty string is treated as clean.
+#
+# Behavior:
+#   - Returns true (0) if the string contains any character in the range
+#     \x01-\x09, \x0b, \x0c, \x0e-\x1f, or \x7f.
+#   - CR (\x0d) and LF (\x0a) are explicitly allowed and do not cause a
+#     match.
+#   - Empty input returns false (1).
+#
+# Returns:
+#   0                 Control character(s) found.
+#   1                 No control characters found (or empty input).
+#
+# Notes:
+#   Used by validate_path to reject paths that contain control characters,
+#   newlines, or NULs before canonicalization is attempted. The function
+#   itself does not log or call die(); callers are responsible for
+#   handling a true result.
+# -----------------------------------------------------------------------------
 has_control_characters() {
     local -r data="${1:-}"
     [[ -z "${data}" ]] && return 0
@@ -593,6 +622,54 @@ _validate_json_shape__evaluate_jq_rc() {
     esac
 }
 
+# -----------------------------------------------------------------------------
+# validate_json_shape - Validate a JSON payload against a declarative schema.
+#
+# Usage:
+#   validate_json_shape SCHEMA_FILTERS_PATH < JSON_PAYLOAD
+#
+# Arguments:
+#   SCHEMA_FILTERS_PATH   Path to a JSON file containing an array of
+#                         schema objects. Must be readable. The caller is
+#                         expected to have already passed the path through
+#                         validate_path.
+#
+# Behavior:
+#   - Reads the JSON payload from stdin.
+#   - Loads two classes of filters from the schema file:
+#       * structural filters (shape of objects/arrays)
+#       * named field filters (presence and type of specific keys)
+#   - Structural filters are evaluated first. Failure of any structural
+#     filter is fatal.
+#   - Named field filters are evaluated second. A filter marked required
+#     fails the validation if it does not match; an optional filter that
+#     does not match is ignored.
+#   - Each jq invocation is wrapped in a 5-second timeout.
+#   - jq exit status is mapped as follows:
+#       1  -> EX_DATAERR (filter did not match)
+#       2  -> EX_CONFIG  (malformed filter)
+#       124 -> EX_CONFIG (timeout)
+#       other -> EX_SOFTWARE
+#   - All failure paths honor the corresponding DIE_ON_* flag.
+#
+# Returns:
+#   0                       Payload satisfies the schema.
+#   SYSEXITS[NOINPUT]       Schema file is not readable.
+#   SYSEXITS[IOERR]         Failed to read stdin.
+#   SYSEXITS[DATAERR]       Required filter did not match.
+#   SYSEXITS[CONFIG]        Malformed filter or timeout.
+#   SYSEXITS[SOFTWARE]      Unexpected jq failure.
+#   (may exit via die() when the matching DIE_ON_* flag is set)
+#
+# Globals read:
+#   DIE_ON_CONFIG, DIE_ON_IOERR, SYSEXITS
+#
+# Notes:
+#   Optional field filters that match are not currently collected or
+#   reported on stdout; that behavior is reserved for a future revision.
+#   The helper _validate_json_shape__load_filters is responsible for
+#   parsing the schema file and is not part of the public contract.
+# -----------------------------------------------------------------------------
 validate_json_shape() {
     local -r schema_filters_path="${1:-}"
     local err_msg
