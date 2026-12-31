@@ -51,7 +51,7 @@ BSD is untested and unsupported (see
 The core library functions assume the following are available to the process user’s TTY session:
 
 - GNU coreutils
-- `realpath` (or a compatible implementation; see `NONGLIBC_COREUTILS` / `UNSAFE_COREUTILS`)
+- `realpath` (or a compatible implementation; see `NONGLIBC_COREUTILS`)
 - `mktemp`
 - `timeout`
 - `whoami` (for auditable logging)
@@ -64,7 +64,7 @@ The core library functions assume the following are available to the process use
 The library is organized into load-ordered companion files under `src/`. Callers source `0-core.sh` first; subsequent files assume it has already established the environment.
 
 - **Core (0-core.sh)**
-  Logging (log, log_multiline), termination (die), dependency checking (require), path validation (validate_path), and zero-disk temporary file descriptors (zerodisk_mkfd, zerodisk_consume, zerodisk_close). Also performs the load-time privilege gate, coreutils flavor probe, and session integrity checks.
+  Logging (log, log_multiline), termination (die), dependency checking (require), and zero-disk temporary file descriptors (zerodisk_mkfd, zerodisk_consume, zerodisk_close). Also performs the load-time privilege gate, coreutils flavor probe, and session integrity checks.
 
 - **Validation (1-validation.sh)**
   Higher-level path and configuration helpers that build on validate_path. Includes JSON shape validation support used by runners that consume declarative payloads.
